@@ -4,7 +4,6 @@ import numpy as np
 from carevolve import engine as rec
 
 # ---------------------------------------------------------------- Jobs beyond IT (Phase 9 Step 4)
-AI_OUTSIDE_IT = (52, 75)     # Phase 5 Step 5: % of AI-skill ads and of data-skill ads outside IT jobs, 2023-2025
 
 
 def other_job_cards(table, skills, assets):

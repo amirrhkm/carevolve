@@ -2,6 +2,7 @@
 
 The equivalence tests need a seeded database: set CAREVOLVE_TEST_DB=1 and the PG* variables (tests/db_tests.sh).
 """
+import json
 import os
 import unittest
 import warnings
@@ -10,7 +11,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from carevolve.config import MODEL_DIR
+from carevolve.config import MODEL_DIR, ROOT
 from carevolve.data import store
 from carevolve.data.assets import load_app_assets
 from carevolve.data.role_data import load_role_data
@@ -47,6 +48,31 @@ class PublishedFigures(unittest.TestCase):
             (fig["popular_skills_recall"], fig["gap_recall_right_career"], fig["other_jobs_top3"],
              fig["other_jobs_baseline"], fig["ai_ads_outside_it"], fig["data_ads_outside_it"]),
             (28, 40, "33-48", 19, 52, 75))
+
+
+    def test_the_notebooks_report_the_same_numbers(self):
+        published = json.loads((ROOT / "data" / "reference" / "published_figures.json").read_text())
+        fig = {k: v for k, v in published.items() if not k.startswith("_")}
+        for notebook, sentences in published["_reported_in"].items():
+            text = notebook_text(ROOT / "notebooks" / f"{notebook}.ipynb")
+            for sentence in sentences:
+                with self.subTest(notebook=notebook, sentence=sentence):
+                    self.assertIn(sentence.format(**fig), text)
+        low, high = fig["other_jobs_top3"].split("-")
+        self.assertIn(f"top 3 {low}/39/{high}%", notebook_text(ROOT / "notebooks" / "08_recommender.ipynb"))
+
+
+def notebook_text(path):
+    """What a saved notebook says: its written cells and printed results."""
+    parts = []
+    for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:
+        if cell["cell_type"] == "markdown":
+            parts.append("".join(cell["source"]))
+        for out in cell.get("outputs", []):
+            data = out.get("data", {})
+            parts += ["".join(out.get("text", "")), "".join(data.get("text/markdown", "")),
+                      "".join(data.get("text/plain", ""))]
+    return "\n".join(parts)
 
 
 @unittest.skipUnless(HAS_DB, "no database: see tests/db_tests.sh")
