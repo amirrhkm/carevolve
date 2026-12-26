@@ -37,3 +37,4 @@ PAGE_KEY = "_page"                  # the screen of the last run: where a button
 LINK_KEY = "_example_link"          # the ?example=... link already handled in this session (applied, asked or cancelled)
 
 EXAMPLE_ON_HOME = "Data science student"   # "Try an example" on the homepage
+WHATIF_KEY = "_whatif"      # the "What if I learn this skill?" result (whatif.py)

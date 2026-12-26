@@ -7,7 +7,7 @@ from carevolve import engine as rec
 from carevolve import services as ah
 from carevolve.config import MODEL_DIR
 from carevolve.data import store
-from state.keys import RESULTS_KEY
+from state.keys import RESULTS_KEY, WHATIF_KEY
 from state.session import skills
 
 
@@ -20,7 +20,11 @@ VERSION_KEY = "_data_version"
 def published_version():
     """The database's data version, asked at most once a minute. If the question fails, what is already loaded stays."""
     try:
-        return store.version()
+        version = store.version()
+        if version is not None and not store.models_match():
+            log.error("new data needs other models: rebuild with docker compose up --build; keeping the loaded data")
+            return _loaded
+        return version
     except Exception:                                  # a short database outage must not take the screens down
         log.warning("cannot read the data version; keeping the loaded data", exc_info=True)
         return _loaded
@@ -37,13 +41,20 @@ def drop_stale_results():
     _loaded = version
     if st.session_state.get(VERSION_KEY) != version:
         st.session_state.pop(RESULTS_KEY, None)
+        st.session_state.pop(WHATIF_KEY, None)          # a simulation made from the old data
         st.session_state[VERSION_KEY] = version
 
 
 @st.cache_resource(show_spinner="Loading the models (first time only)...")
 def load_assets():
     """The trained models and tables (Phases 5-8), loaded once for all students and pages."""
-    return rec.load_app_assets()
+    global _loaded
+    if not store.models_match():
+        raise store.OutOfDate("the database holds data for other model files")
+    version = store.version()             # read before the tables: a publish during the load is noticed afterwards
+    assets = rec.load_app_assets()
+    _loaded = version
+    return assets
 
 
 @st.cache_resource(show_spinner=False)

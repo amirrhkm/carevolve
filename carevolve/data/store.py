@@ -5,6 +5,7 @@ A database that cannot be reached is an error: the app never falls back to files
 
 Both sources return the same tables, so the engine does not know which one it reads (tests/test_datastore.py).
 """
+import hashlib
 import os
 from contextlib import contextmanager
 
@@ -26,6 +27,26 @@ def source():
 
 class Unavailable(RuntimeError):
     """The database cannot be reached (the app says so to the student instead of showing the traceback)."""
+
+
+class OutOfDate(RuntimeError):
+    """The data was published for other model files than the app holds: the app image must be rebuilt."""
+
+
+MODEL_FILES = ("07_role_model.json", "07_specialisations.joblib")     # the models inside the app image
+
+
+def model_hash():
+    h = hashlib.sha256()
+    for name in MODEL_FILES:
+        h.update((MODEL_DIR / name).read_bytes())
+    return h.hexdigest()
+
+
+def models_match():
+    """Whether the data in use belongs to these model files. The model reads skills by column position, so data
+    published for another model would give wrong results without any error. Files are always one consistent set."""
+    return source() == "files" or document("models")["sha256"] == model_hash()
 
 
 @contextmanager

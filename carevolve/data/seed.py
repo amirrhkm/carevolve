@@ -20,7 +20,7 @@ from psycopg.types.json import Jsonb
 
 from carevolve.config import MODEL_DIR, PROCESSED_DIR, ROOT
 from carevolve.data.esco import ROME_OCC_FILE, cached_isco_titles
-from carevolve.data.store import connect
+from carevolve.data.store import MODEL_FILES, connect, model_hash
 from carevolve.data.tables import TABLES
 from carevolve.services.research import figures_from_files
 
@@ -57,8 +57,9 @@ def inputs():
     """Everything a load depends on: the source files, and the code and migrations that shape the rows."""
     package = ROOT / "carevolve"
     code = {Path(__file__), package / "data" / "tables.py", package / "services" / "research.py",
-            package / "data" / "esco.py", *MIGRATIONS.glob("*.sql")}
+            package / "data" / "esco.py", package / "data" / "store.py", *MIGRATIONS.glob("*.sql")}
     data = ({t.path for t in TABLES.values()} | {MATRIX, ROME_OCC_FILE, *JSON_FILES.values()}
+            | {MODEL_DIR / name for name in MODEL_FILES}
             | set((ROOT / "data" / "reference").glob("*.json")) | set(MODEL_DIR.glob("*.json"))
             | set((ROOT / "reports" / "tables").glob("0[68]_*.csv")))
     if OTHER.exists():                                          # the non-IT lookup is optional
@@ -109,6 +110,7 @@ def publish(cur):
     log.info("vacancy_skill: %d rows", int(keep.sum()))
 
     documents = {"isco_titles": cached_isco_titles(), "research_figures": figures_from_files(MODEL_DIR),
+                 "models": {"sha256": model_hash()},
                  **{name: json.loads(path.read_text(encoding="utf-8")) for name, path in JSON_FILES.items()}}
     if OTHER.exists():
         documents["other_jobs"] = publish_other_jobs(cur, joblib.load(OTHER))

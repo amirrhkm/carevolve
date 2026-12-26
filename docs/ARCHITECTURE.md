@@ -87,8 +87,8 @@ python -m carevolve.pipeline.refresh gate <new models>   # after retraining: may
 | Change report (`reports/refresh.md`) | built | A person reads which skills are new, rising or falling |
 | Retrain | manual | Notebooks 04 to 08; their study window and test years are fixed research choices |
 | Gate | built | Top-3 accuracy and macro F1 may not fall by more than 0.01 |
-| Publish | manual | Commit the outputs, then the seed job loads them in one transaction |
-| Roll back | manual | Check out the previous data commit and run the seed again |
+| Publish | manual | Commit the outputs, then `docker compose up --build` loads them in one transaction and rebuilds the app with its models |
+| Roll back | manual | Check out the previous data commit and run `docker compose up --build` |
 
 **Keep the original CSVs in `../Article/`.** The publisher revises its history. A download made on 26 December 2026
 did not reproduce the research tables (423,968 rows against 423,204; 26,851 IT ads against 26,817), and notebook 04
@@ -140,7 +140,7 @@ but not rebuilt on a schedule, and there is no audit log because there are no us
 |---|---|
 | Database down at start | The app waits for the seed job, which waits for a healthy database |
 | Database down later | What is already loaded keeps working. A screen that needs a new read says the database cannot be reached and offers "Try again"; details go to the log |
-| New data published while running | The app notices within a minute and reloads |
+| New data published while running | The app notices within a minute and reloads. If the data needs other model files, it keeps what it has and logs that it must be rebuilt |
 | Seed fails | One transaction: the old data stays |
 | Data lost | `docker compose down -v && docker compose up` rebuilds it from the files. No backup needed |
 

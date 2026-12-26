@@ -10,7 +10,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from carevolve.config import ROOT
-from carevolve.data import seed
+from carevolve.data import seed, store
 from carevolve.pipeline import refresh
 
 sys.path.insert(0, str(ROOT / "app"))
@@ -42,11 +42,51 @@ class Republish(unittest.TestCase):
         self.assertTrue(self.run_app(2, session))
         self.assertNotIn(RESULTS_KEY, session)
 
+    def test_a_simulation_from_the_old_data_is_dropped(self):
+        results._loaded = None
+        session = {}
+        self.run_app(1, session)
+        session["_whatif"] = {"old": 1}
+        self.run_app(2, session)
+        self.assertNotIn("_whatif", session)
+
     def test_files_have_no_version_and_nothing_is_touched(self):
         results._loaded = None
         session = {RESULTS_KEY: {"kept": 1}}
         self.assertFalse(self.run_app(None, session))
         self.assertEqual(session, {RESULTS_KEY: {"kept": 1}})
+
+
+class ModelAndData(unittest.TestCase):
+    """The model is inside the app image; data published for another model must never be used with it."""
+
+    def test_data_for_another_model_keeps_what_is_loaded(self):
+        results.published_version.clear()
+        self.addCleanup(results.published_version.clear)
+        with mock.patch.object(results, "_loaded", 1), mock.patch.object(results.store, "version", return_value=2), \
+                mock.patch.object(results.store, "models_match", return_value=False):
+            self.assertEqual(results.published_version(), 1)
+
+    def test_it_is_refused_at_start(self):
+        results.load_assets.clear()
+        self.addCleanup(results.load_assets.clear)
+        with mock.patch.object(results.store, "source", return_value="db"), \
+                mock.patch.object(results.store, "models_match", return_value=False), \
+                self.assertRaises(results.store.OutOfDate):
+            results.load_assets()
+
+    def test_the_published_hash_is_compared_with_the_apps_own_files(self):
+        with mock.patch.object(store, "source", return_value="db"), \
+                mock.patch.object(store, "document", return_value={"sha256": store.model_hash()}):
+            self.assertTrue(store.models_match())
+        with mock.patch.object(store, "source", return_value="db"), \
+                mock.patch.object(store, "document", return_value={"sha256": "other"}):
+            self.assertFalse(store.models_match())
+
+    def test_a_new_model_file_reloads_the_data(self):
+        names = {p.name for p in seed.inputs()}
+        for name in (*store.MODEL_FILES, "store.py"):
+            self.assertIn(name, names)
 
 
 class Reload(unittest.TestCase):

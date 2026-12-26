@@ -16,13 +16,17 @@ from state.session import plan, skills
 
 @contextmanager
 def database_errors():
-    """A database that cannot be reached: say so and offer to try again. The details go to the log only."""
+    """A database that cannot be used: say so and offer to try again. The details go to the log only."""
     try:
         yield
-    except store.Unavailable:
+    except (store.Unavailable, store.OutOfDate) as error:
         logging.getLogger("carevolve.app").exception("database unavailable")
-        st.error("Carevolve cannot reach its database. Check that it is running (docker compose up), then try again.",
-                 icon=":material/cloud_off:")
+        if isinstance(error, store.OutOfDate):
+            message = "The data is newer than this app. Rebuild it (docker compose up --build), then try again."
+        else:
+            message = ("Carevolve cannot reach its database. Check that it is running (docker compose up), "
+                       "or see docker compose logs app, then try again.")
+        st.error(message, icon=":material/cloud_off:")
         st.button("Try again", icon=":material/refresh:", key="database_retry")     # any press runs the page again
         st.stop()
 

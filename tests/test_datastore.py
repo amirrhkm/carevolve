@@ -80,6 +80,7 @@ class DatabaseMatchesFiles(unittest.TestCase):
     def test_the_data_has_a_version_and_the_files_have_none(self):
         with source("db"):
             self.assertGreaterEqual(store.version(), 1)
+            self.assertTrue(store.models_match())
         with source("files"):
             self.assertIsNone(store.version())
 
