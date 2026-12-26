@@ -60,7 +60,7 @@ def studio_send(at, skills):
 def demand_charts(at):
     """Demand charts on a screen: the career charts students can explore (an iframe each, Phase 10) and the small charts."""
     explorers = [f for f in at.get("iframe") if "demand-explorer" in f.proto.srcdoc]
-    return len(explorers) + len(at.get("arrow_vega_lite_chart"))
+    return len(explorers) + len(at.get("vega_lite_chart"))
 
 
 def assert_clean(tc, at):
@@ -444,7 +444,7 @@ class MySkillGapsScreen(unittest.TestCase):
         at = self.open("data")
         self.assertEqual(at.selectbox(key="gap_career").value, "Data Scientist / Machine Learning Engineer")
         self.assertEqual(tab_labels(at), ["Technical & business skills (10)", "Soft skills & languages (5)"])
-        self.assertEqual(len(at.get("arrow_vega_lite_chart")), 15)
+        self.assertEqual(len(at.get("vega_lite_chart")), 15)
         self.assertEqual(len(at.get("progress")), 15)
         self.assertIn("**1. Data models**", [m.value for m in at.markdown])
 

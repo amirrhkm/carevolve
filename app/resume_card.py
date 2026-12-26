@@ -293,7 +293,7 @@ def _review(rv):
     keep = [lab for lab in st.session_state.get(extra_key, rv.get("extra", [])) if lab in options]
     if st.session_state.get(extra_key) != keep:        # also drops a skill the student has added meanwhile
         st.session_state[extra_key] = keep
-    st.multiselect("Add a skill we missed", options, key=extra_key, format_func=ah.search_name,
+    st.multiselect("Add a skill we missed", options, key=extra_key, format_func=ah.search_name, select_all=False,
                    on_change=_remember_extra, args=(rv["id"], extra_key),
                    placeholder="Type a skill, for example Python or teamwork")
     n = len(_chosen(rv))

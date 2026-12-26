@@ -702,7 +702,7 @@ class WhatIfEngine(unittest.TestCase):
 
 class WhatIfScreen(unittest.TestCase):
     def section(self, at):
-        return next(e for e in at.get("status") if e.proto.label == "What if I learn this skill?")
+        return next(e for e in at.expander if e.label == "What if I learn this skill?")
 
     def test_closed_at_first_with_one_sentence_and_no_extra_inference(self):
         calls = []

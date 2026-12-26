@@ -37,10 +37,10 @@ If your CSVs are somewhere else, change `RAW_DIR` in `carevolve/config.py`.
 
 ## Set up in VS Code (one time)
 
-1. Install **Python 3.12** (3.9 to 3.11 should also work; 3.9.6 and 3.12.16 were tested) from python.org (Windows: tick "Add python.exe to PATH").
-   Not 3.13 or newer, and not 3.9.7: some of the pinned packages have no installer for them.
-   The final results were made with Python 3.12.16 (installed with `uv python install 3.12`) and give the same
-   numbers on Python 3.9.6 (the one macOS includes as `/usr/bin/python3`).
+1. Install **Python 3.12** (3.11 also works) from python.org (Windows: tick "Add python.exe to PATH").
+   Not 3.10 or older, and not 3.13 or newer: some of the pinned packages have no installer for them.
+   The final results were made with Python 3.12.16 (installed with `uv python install 3.12`). The security upgrade of
+   26 December 2026 changed the app packages only; the numeric libraries and the saved results are unchanged.
 2. Install **VS Code**, then open the `carevolve` folder: *File > Open Folder...*
 3. Accept the pop-up to install the recommended extensions (Python, Pylance, Jupyter, Rainbow CSV).
 4. Open a terminal in VS Code (*Terminal > New Terminal*) and create the environment:

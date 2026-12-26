@@ -134,25 +134,31 @@ a { color: var(--cv-green); }
 [data-testid="stExpander"] summary { font-weight: 600; }
 [data-testid="stExpander"] summary:hover { color: var(--cv-green); }
 [data-testid="stAlertContainer"] { border-radius: var(--cv-radius-sm); }
-[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: .25rem; flex-wrap: wrap; }
-[data-testid="stTabs"] button[role="tab"] { border-radius: 999px; padding: .45rem .95rem; font-weight: 600; min-height: 40px; }
-[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { background: var(--cv-mint); color: var(--cv-deep); }
-[data-testid="stTabs"] [data-baseweb="tab-highlight"], [data-testid="stTabs"] [data-baseweb="tab-border"] { display: none; }
-[data-baseweb="tag"] { background: var(--cv-mint) !important; color: var(--cv-deep) !important; border-radius: 999px !important; }
-[data-baseweb="tag"] span { color: var(--cv-deep) !important; }
+[data-testid="stTabs"] [role="tablist"] { gap: .25rem; flex-wrap: wrap; border: 0; box-shadow: none; }
+[data-testid="stTabs"] [role="tablist"]::after, [data-testid="stTabs"] [role="tablist"]::before { display: none; }
+[data-testid="stTabs"] [role="tab"] { border-radius: 999px; padding: .45rem .95rem; font-weight: 600; min-height: 40px; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: var(--cv-mint); color: var(--cv-deep); }
+[data-testid="stTabs"] [role="tab"] p { font-weight: inherit; color: inherit; }
+[data-testid="stTabs"] .react-aria-SelectionIndicator { display: none; }
+[data-testid="stMultiSelect"] [data-tag] { background: var(--cv-white) !important; color: var(--cv-deep) !important; border-radius: 999px !important; }
+[data-testid="stMultiSelect"] [data-tag] :is(span, button) { color: var(--cv-deep) !important; }
+/* Streamlit 1.69 sets control labels smaller than the design: keep them at body size */
+[data-testid^="stBaseButton"] p, [data-testid="stExpander"] summary p, [data-testid="stSelectbox"] input,
+[data-testid="stSelectbox"] [data-testid="stMarkdownContainer"] p, [data-testid="stPopover"] button p,
+.st-key-skills_mode label[data-testid="stRadioOption"] p { font-size: 1rem; }
 [data-testid="stPopoverBody"] { border-radius: var(--cv-radius); max-width: min(340px, calc(100vw - 32px)); }   /* My skills' example panel stays over its own column */
 
 /* the segmented control (a horizontal st.radio): My skills' "Select skills | Upload resume" */
 .st-key-skills_mode [role="radiogroup"] { display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 4px; background: #e9f1ea;
   border: 1px solid var(--cv-line); border-radius: 999px; max-width: 100%; }
-.st-key-skills_mode label[data-baseweb="radio"] { margin: 0 !important; padding: 8px 18px; min-height: 40px; border-radius: 999px; cursor: pointer;
+.st-key-skills_mode label[data-testid="stRadioOption"] { margin: 0 !important; padding: 8px 18px; min-height: 40px; border-radius: 999px; cursor: pointer;
   align-items: center; transition: background .2s, box-shadow .2s; }
-.st-key-skills_mode label[data-baseweb="radio"] > div:first-child { display: none; }      /* the round button */
-.st-key-skills_mode label[data-baseweb="radio"] p { font-weight: 600; color: var(--cv-sub); white-space: nowrap; }
-.st-key-skills_mode label[data-baseweb="radio"]:hover p { color: var(--cv-deep); }
-.st-key-skills_mode label[data-baseweb="radio"]:has(input:checked) { background: var(--cv-white); box-shadow: 0 1px 2px rgba(16, 47, 41, .08), 0 6px 14px -8px rgba(16, 47, 41, .35); }
-.st-key-skills_mode label[data-baseweb="radio"]:has(input:checked) p { color: var(--cv-deep); }
-.st-key-skills_mode label[data-baseweb="radio"]:has(input:focus-visible) { outline: 3px solid #2f8267; outline-offset: 2px; }
+.st-key-skills_mode label[data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) { display: none; }  /* the round button */
+.st-key-skills_mode label[data-testid="stRadioOption"] p { font-weight: 600; color: var(--cv-sub); white-space: nowrap; }
+.st-key-skills_mode label[data-testid="stRadioOption"]:hover p { color: var(--cv-deep); }
+.st-key-skills_mode label[data-testid="stRadioOption"]:has(input:checked) { background: var(--cv-white); box-shadow: 0 1px 2px rgba(16, 47, 41, .08), 0 6px 14px -8px rgba(16, 47, 41, .35); }
+.st-key-skills_mode label[data-testid="stRadioOption"]:has(input:checked) p { color: var(--cv-deep); }
+.st-key-skills_mode label[data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid #2f8267; outline-offset: 2px; }
 
 /* chips that can be ticked (resume review): a tick box inside a pill */
 [class*="st-key-cv-chipset-"] { flex-wrap: wrap; gap: 8px !important; }
@@ -268,9 +274,9 @@ a { color: var(--cv-green); }
 .cv-mix h3 { font: 650 1.1rem/1.3 var(--cv-sans) !important; margin: 0 0 4px !important; padding: 0 !important; letter-spacing: -.01em; }
 .cv-mix > div { min-width: 0; }
 /* the "Your skills" box lists every chosen skill in full */
-.st-key-cv-panel-profile [data-baseweb="select"] > div { max-height: none !important; }
-.st-key-cv-panel-profile [data-baseweb="tag"] { height: auto !important; padding-top: 4px; padding-bottom: 4px; }
-.st-key-cv-panel-profile [data-baseweb="tag"] span[title] { max-width: none !important; white-space: normal; text-overflow: clip; line-height: 1.3; }
+.st-key-cv-panel-profile [data-testid="stMultiSelectTagsContainer"] { max-height: none !important; }
+.st-key-cv-panel-profile [data-tag] { height: auto !important; padding-top: 4px; padding-bottom: 4px; }
+.st-key-cv-panel-profile [data-tag] span[title] { max-width: none !important; white-space: normal; text-overflow: clip; line-height: 1.3; }
 .st-key-cv-panel-profile [data-testid="stExpander"] details { border-color: var(--cv-line-2); }
 .st-key-cv-skills-left { gap: 12px; }
 /* the upload pane (resume_card.py) */
@@ -734,7 +740,7 @@ html[data-cv-scrolled] .stApp:has(.st-key-cv-hero) [data-testid="stHeader"] {
   .cv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cv-stat strong { font-size: 1.6rem; }
   .st-key-skills_mode [role="radiogroup"] { display: flex; }
-  .st-key-skills_mode label[data-baseweb="radio"] { flex: 1 1 0; justify-content: center; padding: 8px 10px; }
+  .st-key-skills_mode label[data-testid="stRadioOption"] { flex: 1 1 0; justify-content: center; padding: 8px 10px; }
 }
 
 /* ---------------------------------------------------------------- reduced motion: a still, complete page */

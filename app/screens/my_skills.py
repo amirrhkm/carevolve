@@ -84,7 +84,7 @@ with profile:
             st.multiselect(
                 "Your skills",
                 ah.picker_options(table),
-                format_func=ah.search_name,          # everyday names in brackets, e.g. Use markup languages (HTML)
+                format_func=ah.search_name, select_all=False,          # everyday names in brackets, e.g. Use markup languages (HTML)
                 key=common.PICKER_KEY,
                 on_change=common.picker_changed,
                 placeholder="Type to add a skill",

@@ -87,7 +87,7 @@ def paste(at, text):
 
 def paste_box(at):
     """The "Paste text instead" box (AppTest lists expanders with an icon with the status boxes)."""
-    return next(e for e in at.get("status") if e.proto.label.startswith("Paste text instead"))
+    return next(e for e in at.expander if e.label.startswith("Paste text instead"))
 
 
 def review_id(at):
@@ -190,7 +190,7 @@ def order(at):
 
 def state_text(at):
     """Everything the student's session holds, as text (to look for what must not be kept)."""
-    return repr(dict(at.session_state.filtered_state))
+    return repr(dict(at.session_state.to_dict()))
 
 
 def holds_bytes(value):
@@ -601,7 +601,7 @@ class Privacy(unittest.TestCase):
         at = upload(start(), "data_student.docx", DOCX)
         during = state_text(at)
         self.assertNotIn(INBOX, at.session_state)                         # the file's bytes are gone after the run
-        self.assertFalse(holds_bytes(dict(at.session_state.filtered_state)))
+        self.assertFalse(holds_bytes(dict(at.session_state.to_dict())))
         for private in ("Aina Sofea", "example.com", "Contoh Referee", "Universiti Contoh", "explaining numbers"):
             self.assertNotIn(private, during)                               # only the skills and short quotes are kept
         add_button(at).click().run()

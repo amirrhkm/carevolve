@@ -156,7 +156,7 @@ class HomeFilm(unittest.TestCase):
         self.assertNotIn("tabindex", video)
         for key, ext in (("poster", "jpg"), ("data-webm", "webm"), ("data-mp4", "mp4")):
             # Streamlit's media route: stable addresses, the type from the file's registered type, byte ranges
-            self.assertRegex(video[key], r"^(mock/)?media/[0-9a-f]{56}\." + ext + "$")
+            self.assertRegex(video[key], r"^(mock/)?media/[0-9a-f]{32,}\." + ext + "$")
         label = video["aria-label"]
         for words in ("no sound", "student", "graduation", "presentation", "office", "one possible future"):
             self.assertIn(words, label)
