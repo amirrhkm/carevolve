@@ -243,14 +243,17 @@ def career_card(c, backing, from_reasons=True):
                   '<span>No 2027 projection for a whole role</span></p>')
     chips = "".join(chip(sn.name(s)) for s in backing[:3])
     label = "Your skills that raised this fit most" if from_reasons else "Its ads ask for your"
+    # the fit belongs to the role above; the career is named under it (UI review, finding 1)
+    under = "No narrower career for these skills" if c["group"] < 0 else "Closest career in this role"
+    named = f'<p class="cv-label cv-under">{under}</p><h3>{esc(c["career"])}</h3>'
     best = '<span class="best">Best fit</span>' if c["rank"] == 1 else ""
     return (f'<article class="cv-rank{" first" if c["rank"] == 1 else ""}" data-rank="{c["rank"]}" data-name="{esc(c["career"])}" '
             f'data-role="{"" if whole else esc(c["role"])}" data-fit="{esc(fit)}">'
             f'<div class="cv-rank-top"><span class="num">{c["rank"]}</span>{best}</div>'
-            f'<h3>{esc(c["career"])}</h3>'
             f'<p class="cv-fitline"><span class="role">{esc(c["role"])} role</span><span class="sep" aria-hidden="true">·</span>'
             f'<span class="score"><b>{esc(fit)}</b> fit</span></p>'
             f'{meter(c["probability"], ah.fit_text(c["role"], c["probability"]))}{fit_help(c["role"], c["probability"])}'
+            f'{named}'
             f'<div class="cv-demand">{demand}</div>'
             f'<p class="cv-label">{label}</p><div class="cv-chips">{chips or "–"}</div></article>')
 

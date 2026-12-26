@@ -33,7 +33,7 @@ st.html(ui.journey([
     ("glass-gap.webp", "Learning priorities", "The skills to learn next, saved to your plan"),
 ]))
 SECTIONS = [("what-is-carevolve", "What is Carevolve?"), ("how-it-works", "How it works"), ("data-sources", "Data sources"),
-            ("model-performance", "Model performance"), ("limitations", "Limitations"), ("privacy", "Privacy"),
+            ("limitations", "Limitations"), ("privacy", "Privacy"), ("model-performance", "Model performance"),
             ("project", "Project information"), ("references", "References")]
 heads = dict((title, anchor) for anchor, title in SECTIONS)
 
@@ -101,6 +101,45 @@ with body_col, st.container(key="cv-about"):
             "and near-duplicate skills were removed. Each skill is counted as a share of each month's IT ads, so busy "
             "and quiet months compare fairly.")
 
+    st.subheader("Limitations", anchor=heads["Limitations"])
+    st.markdown(
+        "- Job ads show what employers ask for, not who gets hired or salaries.\n"
+        "- The data are from Luxembourg, and Malaysia can differ.\n"
+        "- Small roles (IT Manager, Telecom Network Engineer, IT Operations) have few ads, so their results are rough.\n"
+        "- This is a student project prototype, **not professional career advice**.")
+    with st.expander("More limits"):
+        st.markdown(
+            "- ADEM tags skills automatically, so some tags are wrong (for example, the abbreviation ML is sometimes "
+            "read as a programming language; that tag is hidden here).\n"
+            "- The specific careers are soft groups: they overlap, and they shift a little over time.\n"
+            "- The data end in July 2026 and the lists get weaker with time, so the data should be refreshed about "
+            "once a year.\n"
+            "- Languages: only English is offered. French, German and Luxembourgish matter only in Luxembourg, and the "
+            "data have no Malay.")
+
+    st.subheader("Privacy", anchor=heads["Privacy"])
+    st.markdown("The app runs only on this computer. It has no login, and it stores nothing about you: the skills you "
+                "enter are not saved and are forgotten when you close the page, and nothing is sent anywhere. A career report you "
+                "download is made in memory and stays on your device.")
+    with st.expander("If you upload a resume"):
+        st.markdown("**If you upload a resume** (optional, on *My skills*): the file is read in this app's memory on "
+                    "this computer, by the app's own rules (no AI service). As soon as it arrives it is taken out of "
+                    "the upload box and read once; neither the file nor its text is saved to disk, kept for other "
+                    "users, written to the app's logs or sent anywhere. While you review the skills found, the app "
+                    "keeps only the file's name and those skills, each with a short quote of where it was found; when "
+                    "you add them or cancel, these go too. Only the skills you confirm are added to your skills. For "
+                    "this session the app also remembers which skills came from a resume and which you left out, the "
+                    "names of tools your resume gave for them (such as Excel, shown as *Spreadsheets (Excel)*), and "
+                    "a fingerprint of each file you imported (a SHA-256 code, from which the file cannot be rebuilt), "
+                    "so that the same file uploaded again adds nothing by itself.")
+    with st.expander("If you download a career report"):
+        st.markdown("The report (PDF) is made in this app's memory from the results on your screen, and *Copy my "
+                    "plan* copies only when you press it. They hold your skills, careers, skill gaps and learning plan, "
+                    "never your resume's text, its file name or contact details. Nothing is saved on the computer "
+                    "running the app; the downloaded file stays on your device. Your results are kept for your own "
+                    "session only and are not shared with anyone else using the app.")
+
+    st.html(ui.section("For examiners", "How each part was tested, the project and its sources."))
     st.subheader("Model performance", anchor=heads["Model performance"])
     st.html(ui.stats([(f"{fig['top3']:.0f}%", "Broad IT role (1 of 7): the right one in the top 3 (held-out job ads)"),
                       (f"{fig['coverage']:.0f}%", f"Historical forecast tests: actual values inside the {fig['range']} "
@@ -151,44 +190,6 @@ with body_col, st.container(key="cv-about"):
             f"**{fig['other_jobs_top3']}%** of ads, against {fig['other_jobs_baseline']}% for the most common occupations. |")
         st.caption("Simulated (synthetic) students were built from real job ads; they are not real students, and no "
                    "student feedback was collected.")
-
-    st.subheader("Limitations", anchor=heads["Limitations"])
-    st.markdown(
-        "- Job ads show what employers ask for, not who gets hired or salaries.\n"
-        "- The data are from Luxembourg, and Malaysia can differ.\n"
-        "- Small roles (IT Manager, Telecom Network Engineer, IT Operations) have few ads, so their results are rough.\n"
-        "- This is a student project prototype, **not professional career advice**.")
-    with st.expander("More limits"):
-        st.markdown(
-            "- ADEM tags skills automatically, so some tags are wrong (for example, the abbreviation ML is sometimes "
-            "read as a programming language; that tag is hidden here).\n"
-            "- The specific careers are soft groups: they overlap, and they shift a little over time.\n"
-            "- The data end in July 2026 and the lists get weaker with time, so the data should be refreshed about "
-            "once a year.\n"
-            "- Languages: only English is offered. French, German and Luxembourgish matter only in Luxembourg, and the "
-            "data have no Malay.")
-
-    st.subheader("Privacy", anchor=heads["Privacy"])
-    st.markdown("The app runs only on this computer. It has no login, and it stores nothing about you: the skills you "
-                "enter are not saved and are forgotten when you close the page, and nothing is sent anywhere. A career report you "
-                "download is made in memory and stays on your device.")
-    with st.expander("If you upload a resume"):
-        st.markdown("**If you upload a resume** (optional, on *My skills*): the file is read in this app's memory on "
-                    "this computer, by the app's own rules (no AI service). As soon as it arrives it is taken out of "
-                    "the upload box and read once; neither the file nor its text is saved to disk, kept for other "
-                    "users, written to the app's logs or sent anywhere. While you review the skills found, the app "
-                    "keeps only the file's name and those skills, each with a short quote of where it was found; when "
-                    "you add them or cancel, these go too. Only the skills you confirm are added to your skills. For "
-                    "this session the app also remembers which skills came from a resume and which you left out, the "
-                    "names of tools your resume gave for them (such as Excel, shown as *Spreadsheets (Excel)*), and "
-                    "a fingerprint of each file you imported (a SHA-256 code, from which the file cannot be rebuilt), "
-                    "so that the same file uploaded again adds nothing by itself.")
-    with st.expander("If you download a career report"):
-        st.markdown("The report (PDF) is made in this app's memory from the results on your screen, and *Copy my "
-                    "plan* copies only when you press it. They hold your skills, careers, skill gaps and learning plan, "
-                    "never your resume's text, its file name or contact details. Nothing is saved on the computer "
-                    "running the app; the downloaded file stays on your device. Your results are kept for your own "
-                    "session only and are not shared with anyone else using the app.")
 
     st.subheader("Project information", anchor=heads["Project information"])
     st.markdown("A UiTM final-year project: *An Intelligent Career Forecasting and Skill Gap Prediction System Using "

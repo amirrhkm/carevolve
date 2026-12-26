@@ -205,7 +205,7 @@ class TopBar(unittest.TestCase):
                          {"text-decoration-color": "var(--h-lime)"})
         self.assertEqual(rule('[data-testid="stSidebarCollapseButton"] button', CSS)["min-height"], "44px")
         expand = rule('[data-testid="stExpandSidebarButton"]')
-        self.assertEqual((expand["width"], expand["height"]), ("44px", "44px"))
+        self.assertEqual((expand["min-width"], expand["height"]), ("44px", "44px"))   # wider: it says "Menu"
         self.assertIn('[data-testid="stSidebarCollapseButton"] button', MOTION)    # the panel closes after a choice
 
     def test_every_variable_used_is_defined(self):

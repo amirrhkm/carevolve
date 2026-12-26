@@ -549,7 +549,7 @@ class AboutScreen(unittest.TestCase):
         assert_clean(self, at)
         self.assertEqual(at.title[0].value, "About")
         self.assertEqual([h.value for h in at.subheader], ["What is Carevolve?", "How it works", "Data sources",
-                                                           "Model performance", "Limitations", "Privacy",
+                                                           "Limitations", "Privacy", "Model performance",
                                                            "Project information", "References"])
         self.assertIn("4.5% to 6.0%", at.info[0].value)                            # Phase 5 Step 6 (DOSM)
         md = " ".join(m.value for m in at.markdown)

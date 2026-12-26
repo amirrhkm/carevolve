@@ -631,7 +631,7 @@ def _():
     at = go(start(), "About")
     heads = [h.value for h in at.subheader]
     text = " ".join(m.value for m in at.markdown)
-    ok = (heads == ["What is Carevolve?", "How it works", "Data sources", "Model performance", "Limitations", "Privacy",
+    ok = (heads == ["What is Carevolve?", "How it works", "Data sources", "Limitations", "Privacy", "Model performance",
                     "Project information", "References"] and any("4.5% to 6.0%" in i for i in infos(at))
           and "92%" in text and "74%" in text and "nothing is sent anywhere" in text)
     return f"sections: {', '.join(heads)}", ok and not problems(at)

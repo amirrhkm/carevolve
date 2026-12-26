@@ -164,9 +164,8 @@ with main:
     lists = {kind: ah.gap_items(gaps[kind], skills, a) for kind in ah.GAP_LISTS}
     to_learn = [it for items in lists.values() for it in items]
     growing = sum(it["category"] in ("Priority", "Emerging") for it in to_learn)   # the two labels that say "growing"
-    st.html(ui.stats([(f"{len(skills)}", "your skills"), (f"{len(to_learn)}", "skills to learn"),
-                      (f"{growing}", "of them growing in demand"),
-                      (f"{len(common.plan().get(career, []))}", "saved to your plan")], "cv-gap-stats"))
+    st.html(f'<p class="cv-gap-summary"><b>{len(to_learn)}</b> skills to learn, <b>{growing}</b> of them growing in demand. '
+            f'You list {len(skills)} skills; {len(common.plan().get(career, []))} saved to your plan.</p>')
     st.caption(f"From {ah.career_ads(opt['role'], opt['group'], a):,} recent job ads in Luxembourg for this career "
                f"({a['recent'][:4]} to {ah.month_text(a['period'][1])}). Start with the first three: they matter most.")
 

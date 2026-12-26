@@ -26,7 +26,8 @@ pages = [
     st.Page("screens/my_skills.py", title="My skills", icon=":material/checklist:"),
     st.Page("screens/my_careers.py", title="My careers", icon=":material/work:"),
     st.Page("screens/my_skill_gaps.py", title="My skill gaps", icon=":material/trending_up:"),
-    st.Page("screens/other_jobs.py", title="Jobs beyond IT", icon=":material/travel_explore:"),
+    st.Page("screens/other_jobs.py", title="Jobs beyond IT", icon=":material/travel_explore:",
+            visibility="hidden"),     # reached from My skill gaps and Home (UI review, finding 8)
     st.Page("screens/about.py", title="About", icon=":material/info:"),
 ]
 # The full logo in the top bar on every screen (given a second, small icon image, Streamlit shows only that icon

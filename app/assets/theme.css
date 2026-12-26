@@ -83,7 +83,9 @@
 [data-testid="stHeader"] button, [data-testid="stHeader"] [data-testid="stStatusWidget"] { color: var(--h-text); }
 [data-testid="stHeader"] button:focus-visible { outline: 2px solid var(--h-lime) !important; outline-offset: 2px; }
 /* on a phone Streamlit's page menu opens from a button in the top bar: light, and big enough for a finger */
-[data-testid="stExpandSidebarButton"] { width: 44px; height: 44px; margin-left: auto; border-radius: 12px; }
+[data-testid="stExpandSidebarButton"] { width: auto; min-width: 44px; height: 44px; margin-left: auto; border-radius: 12px; }
+/* the arrow alone does not say what it opens (UI review, finding 5) */
+[data-testid="stExpandSidebarButton"]::after { content: "Menu"; color: var(--h-text); font: 650 .95rem var(--cv-sans); margin: 0 8px 0 4px; }
 [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] { color: var(--h-text) !important; font-size: 28px; }
 [data-testid="stExpandSidebarButton"]:hover { background: rgba(246, 243, 234, .12); }
 /* a tablet held upright, a phone or a narrow window: a 60px bar with smaller links */
@@ -112,7 +114,7 @@ h1, h2, h3 { color: var(--cv-ink); }
 [data-testid="stMain"] h1 { font-size: clamp(2rem, 3.4vw, 2.7rem); line-height: 1.08; font-weight: 500; letter-spacing: -.035em; padding: 0; }
 [data-testid="stMain"] h3 { font-weight: 600; letter-spacing: -.015em; }
 [data-testid="stHeadingWithActionElements"] [data-testid="stHeaderActionElements"] { display: none; }
-[data-testid="stCaptionContainer"] { color: var(--cv-sub); font-size: .9rem; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--cv-sub); font-size: .9rem; opacity: 1; }
 a { color: var(--cv-green); }
 *:focus-visible { outline: 3px solid #2f8267 !important; outline-offset: 3px; }
 
@@ -236,6 +238,8 @@ a { color: var(--cv-green); }
 .cv-lede b { color: var(--cv-ink); font-weight: 650; }
 
 /* number cards (ui.stats) */
+.cv-gap-summary { margin: var(--s1) 0 0; color: var(--cv-ink); }
+.cv-gap-summary b { font-weight: 650; font-variant-numeric: tabular-nums; }
 .cv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: var(--s1) 0 var(--s2); }
 .cv-stat { background: var(--cv-white); border: 1px solid var(--cv-line); border-radius: var(--cv-radius-sm); padding: 14px 16px; }
 .cv-stat strong { display: block; font: 500 1.9rem/1.05 var(--cv-serif); letter-spacing: -.035em; color: var(--cv-deep); font-variant-numeric: tabular-nums; }
@@ -526,6 +530,7 @@ html[data-cv-scrolled] .stApp:has(.st-key-cv-hero) [data-testid="stHeader"] {
 .cv-rank .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--cv-mint); color: var(--cv-deep); font: 650 .9rem var(--cv-sans); }
 .cv-rank.first .num { background: var(--cv-green); color: #fff; }
 .cv-rank .best { font: 650 .8rem var(--cv-sans); color: var(--cv-green); background: #dcefe2; border-radius: 999px; padding: 3px 10px; }
+.cv-rank .cv-under { margin-top: 8px; }
 .cv-rank h3 { font: 650 1.12rem/1.3 var(--cv-sans) !important; margin: 4px 0 0 !important; padding: 0 !important; letter-spacing: -.01em; }
 /* the score stays with the broad role it belongs to: "Software Developer role · 90% fit" (15 Dec 2026) */
 .cv-fitline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 2px 0 0; font-size: .95rem; color: var(--cv-sub); }
