@@ -120,7 +120,9 @@ class HomePage(unittest.TestCase):
         text = " ".join(bodies(at))
         for fact in (f"{ASSETS['ads']:,}", ">436<", ">17<", ">89<", "Luxembourg (ADEM)", "MASCO 2020"):
             self.assertIn(fact, text)
-        self.assertIn('<figure class="cv-film"', text)       # the film in place of the glass C (15 Dec 2026, test_home_film)
+        self.assertIn("Example result · data science student", text)     # one real result in place of the film
+        self.assertNotIn("_results", at.session_state)                  # ... which is no visitor's own result
+        self.assertIn('<article class="cv-rank first"', text)
         # since 12 Dec 2026 the method, its range and the note on testing are on About only (AboutStory)
 
     def test_try_an_example(self):
@@ -409,15 +411,13 @@ class PageFiles(unittest.TestCase):
         """Layouts follow the width of the content area; an emptied loading slot takes no room; confirmations appear at
         the bottom, clear of the menu and the learning plan. Since 14 Dec 2026: the screens take a share of the window
         (about 92%, About 84%) up to a maximum, not a fixed 1200px, and keep the scroll bar's room, so moving between
-        screens never shifts them sideways; the welcome fills the window under the top bar and nothing is pinned. Since
-        16 Dec 2026 (Homepage V3) the welcome fills the whole window, behind the translucent top bar."""
+        screens never shifts them sideways; nothing is pinned."""
         css = (APP_DIR / "assets" / "theme.css").read_text()
         self.assertIn("container: cv-main / inline-size", css)
         self.assertIn("--cv-gutter: max(16px, 4%, calc((100% - 1760px) / 2));", css)
         self.assertIn(':has(.st-key-cv-head-about) { --cv-gutter: max(16px, 8%, calc((100% - 1360px) / 2)); }', css)
         self.assertIn("scrollbar-gutter: stable", css)
         self.assertNotIn("max-width: 1200px", css)
-        self.assertIn("background: var(--h-ink); min-height: 100vh; min-height: 100svh;", css)  # the whole window (V3)
         self.assertNotIn("position: sticky; top: 72px", css)                       # the welcome is no longer pinned
         self.assertIn('[data-testid="stEmpty"]:only-child) {\n  display: none;', css)
         self.assertRegex(css, r'\[data-testid="stToastContainer"\] \{ top: auto !important; bottom:')

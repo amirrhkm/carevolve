@@ -53,5 +53,12 @@ class Findings(unittest.TestCase):
         self.assertRegex(home, r'other_jobs\.py[^\n]*\n?[^\n]*visibility="hidden"')
 
 
+class HomeWelcome(unittest.TestCase):
+    def test_the_headline_is_light_on_the_dark_welcome(self):
+        """Removing the film once took the headline's own colour with it: dark green on dark green (26 Dec 2026)."""
+        css = (APP_DIR / "assets" / "theme.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.cv-hero-copy h1 \{[^}]*color: var\(--h-text\) !important")
+
+
 if __name__ == "__main__":
     unittest.main()
