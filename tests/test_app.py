@@ -22,8 +22,8 @@ import streamlit.testing.v1.app_test as app_test_module  # noqa: E402
 from streamlit.runtime.memory_media_file_storage import MemoryMediaFileStorage  # noqa: E402
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
-from src import app_helpers as ah  # noqa: E402
-from src import recommend as rec  # noqa: E402
+from carevolve import services as ah  # noqa: E402
+from carevolve import engine as rec  # noqa: E402
 
 APP = str(ROOT / "app" / "Home.py")
 ASSETS = rec.load_app_assets()
@@ -159,7 +159,7 @@ class Helpers(unittest.TestCase):
 
     def test_search_name(self):
         """Everyday names where students choose skills (Phase 9 Step 6, case T1-3). Since 15 Dec 2026 (master prompt
-        improvement 4) the recognisable name of src/skill_names.py with examples, e.g. 'Markup languages (e.g. HTML)';
+        improvement 4) the recognisable name of carevolve/domain/skill_names.py with examples, e.g. 'Markup languages (e.g. HTML)';
         before, the ESCO name and the everyday name, 'Use markup languages (HTML)'."""
         self.assertEqual(ah.search_name("use markup languages"), "Markup languages (e.g. HTML)")
         self.assertEqual(ah.search_name("operating systems"), "Operating systems (e.g. Linux, Windows, macOS)")

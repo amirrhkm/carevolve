@@ -33,7 +33,7 @@ from test_functional import (ASSETS, IN_DEMAND, OFFERED, PERSONAS, ROOT, SOFT_ON
                              captions, chosen, demand_charts, example, fits, gap_lists, go, infos, job_asks_shown,
                              known_and_implied, problems, shown, start, studio_catalogue, studio_send, tab_labels, title,
                              yes)
-from src import skill_names as sn  # noqa: E402
+from carevolve.domain import skill_names as sn  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 OUTLOOK = pd.read_parquet(PROCESSED / "07_specialisation_outlook.parquet")   # Phase 7 Step 7: trend and 2027 outlook per career
@@ -121,7 +121,7 @@ FIXED = {
             "prototype of user experience solutions and Express yourself creatively, because the app showed only the "
             "ESCO skill names (screenshot reports/app_screenshots/09_step6_search_html_before_fix.png). Fixed the same "
             "day: where students choose skills, 4 skills now show an everyday name in brackets (EVERYDAY_NAMES in "
-            "src/app_helpers.py); the skills and the results are unchanged. Run again after the fix: pass.",
+            "carevolve/services/); the skills and the results are unchanged. Run again after the fix: pass.",
 }
 
 

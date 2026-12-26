@@ -12,15 +12,15 @@ When no occupation matches, the screen says so and offers next steps.
 15 Dec 2026 (master prompt improvement 2): the percentages are named as what they are, the share of a job's ads in
 Luxembourg that mention the skill (observed, not a prediction); a card shows at most three skill tags and only the main
 Malaysian job group, and the rest (more skills, the second group of a mixed match, codes) is under View details.
-Skills have recognisable names (src/skill_names.py).
+Skills have recognisable names (carevolve/domain/skill_names.py).
 """
 import streamlit as st
 
 import common
 import ui
-from src import app_helpers as ah
-from src import recommend as rec
-from src import skill_names as sn
+from carevolve import services as ah
+from carevolve import engine as rec
+from carevolve.domain import skill_names as sn
 
 a = common.load_assets()
 skills = common.skills()

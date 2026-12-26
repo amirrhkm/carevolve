@@ -14,10 +14,10 @@ Two separate actions: "Save to my plan" keeps a skill the student wants to learn
 session; "I have this skill" adds it to the student's skills, so the careers and gaps are worked out again.
 
 15 Dec 2026 (master prompt improvements 2, 4 and 6): the target career shows its broad role and the role's fit
-("Software Developer role · 90% fit"); skills have recognisable names (src/skill_names.py; the job data's name is in
+("Software Developer role · 90% fit"); skills have recognisable names (carevolve/domain/skill_names.py; the job data's name is in
 "Why this skill"); the first three priorities show first, with any skill tied with the third, and the rest behind
 "Show N more"; skills with exactly the same score share a number and say "tied"; "Why this skill" ends with a learning
-suggestion (one beginner activity and, where checked by hand, one free link; src/learning.py), labelled apart from the
+suggestion (one beginner activity and, where checked by hand, one free link; carevolve/services/learning.py), labelled apart from the
 model's evidence; a saved skill's practice task can be marked done for the session, which changes no result.
 """
 import streamlit as st
@@ -26,9 +26,9 @@ import common
 import report
 import ui
 from charts import demand_chart, inline_spec
-from src import app_helpers as ah
-from src import learning
-from src import skill_names as sn
+from carevolve import services as ah
+from carevolve.services import learning
+from carevolve.domain import skill_names as sn
 
 a = common.load_assets()
 skills = common.skills()

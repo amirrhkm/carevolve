@@ -1,7 +1,7 @@
 """Shared chart style for all notebooks: one quiet grey for data, one blue accent for the point of the chart."""
 import matplotlib.pyplot as plt
 
-from .config import FIG_DIR
+from carevolve.config import FIG_DIR
 
 GREY, BLUE, INK, INK2 = "#b4b4b4", "#257de0", "#191919", "#666666"
 DARK_GREY = "#7a7a7a"

@@ -28,8 +28,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 from streamlit import runtime
 
-from src import app_helpers as ah
-from src import skill_names as sn
+from carevolve import services as ah
+from carevolve.domain import skill_names as sn
 
 APP_DIR = Path(__file__).resolve().parent
 ASSETS = APP_DIR / "assets"

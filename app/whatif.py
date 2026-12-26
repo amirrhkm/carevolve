@@ -15,7 +15,7 @@ import streamlit as st
 
 import common
 import ui
-from src import app_helpers as ah
+from carevolve import services as ah
 
 SKILL = "whatif_skill"     # the skill chosen (a selectbox; Streamlit forgets it when the student leaves the screen)
 RESULT = "_whatif"         # {"profile": skills as a sorted tuple, "skill": label, "res": ... or "error": True}

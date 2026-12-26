@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from .config import ROOT
+from carevolve.config import ROOT
 
 API = "https://ec.europa.eu/esco/api/resource/{kind}?"
 ESCO_FILE = ROOT / "data" / "external" / "esco_skills_it.csv"

@@ -2,10 +2,10 @@
 
 Used in Phase 5 (RO1, describing the market) and Phase 8 (RO3, suggesting related skills).
 """
+import networkx as nx
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-import networkx as nx
 from sklearn.metrics import normalized_mutual_info_score
 
 

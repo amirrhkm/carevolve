@@ -13,7 +13,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from . import skill_names as sn
+from carevolve.domain import skill_names as sn
 
 PATH = Path(__file__).with_name("learning_suggestions.json")
 

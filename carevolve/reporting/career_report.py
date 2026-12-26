@@ -1,7 +1,7 @@
 """The career report: an A4 PDF of the student's results, and the text of "Copy my plan" (15 Dec 2026, master prompt
 improvement 3; RO3).
 
-build(data) lays the report out with src/report_pdf.py and returns the PDF's bytes; plan_text(data) gives the saved
+build(data) lays the report out with carevolve/reporting/pdf.py and returns the PDF's bytes; plan_text(data) gives the saved
 learning plan as plain text. `data` is plain values made by app/report.py from the results the screens show (the
 same career cards, target career, gap lists and plan), so the report always matches the screens. It holds no resume
 text, file name or contact details, and nothing here writes a file.
@@ -15,9 +15,9 @@ once on a page that keeps nothing, height_of); every page has the emerald band, 
 """
 from pathlib import Path
 
-from . import report_pdf as pdf
+from carevolve.reporting import pdf
 
-LOGO = Path(__file__).resolve().parents[1] / "app" / "static" / "logo.png"
+LOGO = Path(__file__).resolve().parents[2] / "app" / "static" / "logo.png"
 
 # the app's colours (app/assets/theme.css)
 GREEN, DEEP, INK, SUB, LINE, MINT, MINT2, VIOLET = ("#087356", "#0c483b", "#102f29", "#4a6259", "#d3e2d7", "#e3f1e7",

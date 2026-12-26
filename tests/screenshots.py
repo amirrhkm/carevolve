@@ -7,7 +7,7 @@ Run from the project folder:
     .venv/bin/python tests/screenshots.py
 
 Needs Google Chrome; set CHROME=/path/to/chrome if it is not in the usual macOS place. The example students are
-opened with links such as /my_careers?example=data (see EXAMPLE_KEYS in src/app_helpers.py). Pictures 15 and 16 choose
+opened with links such as /my_careers?example=data (see EXAMPLE_KEYS in carevolve/services/). Pictures 15 and 16 choose
 'Upload resume' on My skills and upload the fictional sample resume tests/fixtures/resumes/data_student.pdf
 (tests/resume_fixtures.py) through the real upload box, as the browser's file picker does; reading a PDF needs pypdf, so
 run this with the project's .venv.

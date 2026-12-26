@@ -20,7 +20,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_app import (ASSETS, ROOT, ah, assert_clean, demand_charts, home, rec, start, studio_catalogue,  # noqa: E402
                       studio_send)
-from src import skill_names as sn  # noqa: E402
+from carevolve.domain import skill_names as sn  # noqa: E402
 
 APP_DIR = ROOT / "app"
 DATA = ah.EXAMPLES["Data science student"]
@@ -107,7 +107,7 @@ class Navigation(unittest.TestCase):
         self.assertRegex(src, r'st\.logo\(str\(APP_DIR / "static" / "logo\.png"\), size="large"\)')
         self.assertNotIn("icon_image", src)
         self.assertNotIn("st.sidebar", "".join(p.read_text() for p in (APP_DIR / "screens").glob("*.py")))
-        self.assertNotIn("st.sidebar", (APP_DIR / "common.py").read_text())
+        self.assertNotIn("st.sidebar", "".join(p.read_text() for p in [APP_DIR / "layout.py", *(APP_DIR / "state").glob("*.py")]))
 
 
 class HomePage(unittest.TestCase):
@@ -147,7 +147,7 @@ class SkillStudio(unittest.TestCase):
         cat = studio_catalogue(start())
         self.assertEqual(sorted(c["l"] for c in cat), sorted(ah.skill_table(ASSETS["features"]).label))   # the 436 skills
         every = {c["l"]: c["e"] for c in cat if c["e"]}
-        # the everyday names (HTML, Linux, Excel, contacts) and, since 15 Dec 2026, the examples of src/skill_names.py
+        # the everyday names (HTML, Linux, Excel, contacts) and, since 15 Dec 2026, the examples of carevolve/domain/skill_names.py
         # (Git, Docker, Power BI...), so that a search for a tool finds its broad skill
         want = {lab: ", ".join(w for w in dict.fromkeys([ah.EVERYDAY_NAMES.get(lab, ""), sn.hint_words(lab)]) if w)
                 for lab in set(ah.EVERYDAY_NAMES) | {c["l"] for c in cat if sn.HINTS.get(sn.skill_id(c["l"]))}}
@@ -386,7 +386,7 @@ class StablePages(unittest.TestCase):
 class PageFiles(unittest.TestCase):
     FILES = [*sorted((APP_DIR / "assets").glob("*.css")), *sorted((APP_DIR / "assets").glob("*.js")),
              *sorted((APP_DIR / "assets").glob("*.html")), *sorted((APP_DIR / "components").rglob("*.html")),
-             APP_DIR / "ui.py", APP_DIR / "resume_card.py", *sorted((APP_DIR / "screens").glob("*.py"))]
+             APP_DIR / "ui.py", APP_DIR / "layout.py", APP_DIR / "resume_card.py", *sorted((APP_DIR / "screens").glob("*.py"))]
 
     def test_nothing_from_the_internet(self):
         """No web fonts, scripts, styles or images from outside: only the SVG namespace name is a URL."""

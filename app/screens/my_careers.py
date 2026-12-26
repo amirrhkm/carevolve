@@ -21,8 +21,8 @@ import common
 import report
 import ui
 import whatif
-from src import app_helpers as ah
-from src import skill_names as sn
+from carevolve import services as ah
+from carevolve.domain import skill_names as sn
 
 a = common.load_assets()
 skills = common.skills()

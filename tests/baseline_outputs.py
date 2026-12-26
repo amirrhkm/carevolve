@@ -15,9 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src import app_helpers as ah  # noqa: E402
-from src import recommend as rec  # noqa: E402
-from src import resume  # noqa: E402
+from carevolve import services as ah  # noqa: E402
+from carevolve import engine as rec  # noqa: E402
+from carevolve.domain import resume  # noqa: E402
 
 OUT = ROOT / "tests" / "fixtures" / "baseline_outputs.json"
 

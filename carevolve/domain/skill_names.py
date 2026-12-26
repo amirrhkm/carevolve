@@ -14,7 +14,7 @@ Rules:
   Tableau)") is shown only when the student's own resume names it: TOOLS lists the tools each broad skill covers, as
   the resume import found them. A broad skill alone never says which product the student uses.
 - Where students choose skills, HINTS add examples to help them find a skill ("Spreadsheets (e.g. Excel)"). They are
-  for finding only, and they are not the resume import's aliases (src/resume.py and app_helpers.EVERYDAY_NAMES are
+  for finding only, and they are not the resume import's aliases (carevolve/domain/resume/ and app_helpers.EVERYDAY_NAMES are
   unchanged, so the resume rules find exactly the same skills as before).
 - The formal (ESCO) name stays available as a detail (formal()), for example in "Why this skill" and the report.
 Nothing here changes a skill's ID, label, the model's inputs or any result: names are for display only.
@@ -268,3 +268,14 @@ def grouping_note(label, tools):
     both = "both" if len(tools) == 2 else "all"
     listed = ", ".join(tools[:-1]) + " and " + tools[-1]
     return f"{listed} {both} count as {name(label)}: the job ads name the skill, not the tool."
+
+
+# Everyday names for skills that students would not find under their ESCO name (Phase 9 Step 6, case T1-3: on the
+# first run the search box found nothing for HTML, Linux or Excel). They are shown in brackets only where students
+# choose skills (the search box and the browse buttons on My skills); the skill itself, and every result, stay the same.
+EVERYDAY_NAMES = {
+    "use markup languages": "HTML",                  # ESCO description: "... process types of documents such as HTML"
+    "operating systems": "Linux, Windows, macOS",    # ESCO description names Linux, Windows and MacOS
+    "use spreadsheets software": "Excel",            # by meaning: Excel is a spreadsheet program (ESCO does not name it here)
+    "build networks": "professional contacts",       # ESCO description: "... maintain alliances, contacts or partnerships";
+}                                                    # not computer networks, which a student typing 'network' may expect

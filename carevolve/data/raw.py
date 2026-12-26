@@ -1,6 +1,7 @@
 """Load the raw ADEM vacancy-skill files exactly as published (no cleaning here)."""
 import pandas as pd
-from .config import RAW_DIR, IT_PREFIX
+
+from carevolve.config import IT_PREFIX, RAW_DIR
 
 COLUMNS = ["vacancy_id", "skill", "skill_uri", "positions", "month", "year",
            "canton", "occupation_code", "occupation_label", "nace_code", "nace_label"]

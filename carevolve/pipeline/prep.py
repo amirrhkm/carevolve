@@ -1,6 +1,7 @@
 """Data preparation helpers shared by Phase 4 and later phases."""
 import pandas as pd
-from .config import TRAIN_END_YEAR, VALID_YEAR
+
+from carevolve.config import TRAIN_END_YEAR, VALID_YEAR
 
 
 def add_vacancy_key(df: pd.DataFrame) -> pd.DataFrame:

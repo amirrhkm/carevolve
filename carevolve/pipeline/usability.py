@@ -8,8 +8,8 @@ Reads the answers typed in from the paper forms, one row per student (the column
 data/usability/responses_template.csv; codebook in docs/usability/researcher_guide.md), checks them, and writes the
 result tables used in the Phase 9 summary (Step 7). Run from the project folder:
 
-    .venv/bin/python src/usability.py                       # reads data/usability/responses.csv
-    .venv/bin/python src/usability.py my_file.csv --missing-as-centre
+    .venv/bin/python -m carevolve.pipeline.usability                       # reads data/usability/responses.csv
+    .venv/bin/python -m carevolve.pipeline.usability my_file.csv --missing-as-centre
 
 What it reports:
 - SUS score per student (Brooke, 1996): odd items count (answer - 1), even items (5 - answer); the sum x 2.5 gives 0 to
@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RESPONSES = ROOT / "data" / "usability" / "responses.csv"
 TEMPLATE = ROOT / "data" / "usability" / "responses_template.csv"
 TABLES = ROOT / "reports" / "tables"

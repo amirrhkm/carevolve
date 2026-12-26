@@ -33,7 +33,7 @@ from test_app import (ASSETS, ROOT, ah, assert_clean, career_cards_shown, pdf_te
                       start, studio_send)
 
 import resume_fixtures as fx  # noqa: E402
-from src import resume  # noqa: E402
+from carevolve.domain import resume  # noqa: E402
 
 TABLE = ah.skill_table(ASSETS["features"])
 OFFERED = set(TABLE.label)
@@ -645,13 +645,13 @@ class Privacy(unittest.TestCase):
         bad = re.compile(r"open\([^)]*['\"][wa]b?['\"]|\.to_(csv|parquet|excel|pickle)\(|\.write_(text|bytes)\(|"
                          r"(json|pickle|joblib)\.dump\(|^\s*(import|from)\s+(requests|urllib|http|socket|tempfile)\b|"
                          r"\bprint\(|\blogging\.(info|debug|warning|error)\(|st\.cache_data", re.M)
-        for p in (ROOT / "src" / "resume.py", ROOT / "app" / "resume_card.py"):
+        for p in (*sorted((ROOT / "carevolve" / "domain" / "resume").glob("*.py")), ROOT / "app" / "resume_card.py"):
             self.assertEqual(bad.findall(p.read_text()), [], p.name)
 
     def test_no_file_changes_while_importing(self):
         def snapshot():
             out = {}
-            for top in ("app", "src", "data", "models", "reports", "docs", "tests", ".streamlit"):
+            for top in ("app", "carevolve", "data", "models", "reports", "docs", "tests", ".streamlit"):
                 for p in (ROOT / top).rglob("*"):
                     if p.is_file() and "__pycache__" not in p.parts:
                         out[p] = (p.stat().st_mtime_ns, p.stat().st_size)

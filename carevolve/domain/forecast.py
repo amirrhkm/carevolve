@@ -9,7 +9,7 @@ Design (fixed before any model is fitted):
 import numpy as np
 import pandas as pd
 
-from .config import TRAIN_END_YEAR, VALID_YEAR, TEST_START_YEAR, DATA_END
+from carevolve.config import DATA_END, TEST_START_YEAR, VALID_YEAR
 
 PERIODS_PER_YEAR = {"M": 12, "Q": 4}
 VALID_ORIGINS = [2020, 2021, VALID_YEAR - 1]                 # forecast years 2021, 2022, 2023
@@ -94,6 +94,7 @@ def ets_forecast(hist, h, freq, spec):
     """Exponential smoothing (statsmodels ETSModel, additive errors) fitted to the history, forecast h periods.
     Returns (forecast, AICc)."""
     import warnings
+
     from statsmodels.tsa.exponential_smoothing.ets import ETSModel
     kw = dict(ETS_SPECS[spec])
     if kw.get("seasonal"):
@@ -120,6 +121,7 @@ def score(fcst, scales):
 def theta_forecast(hist, h, freq):
     """Theta method (statsmodels ThetaModel, no seasonal adjustment): a classic forecasting benchmark."""
     import warnings
+
     from statsmodels.tsa.forecasting.theta import ThetaModel
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")

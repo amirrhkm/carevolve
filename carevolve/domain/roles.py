@@ -1,32 +1,10 @@
-"""Phase 7 helpers: load the vacancy x skill table and score role predictions.
-
-Used by notebooks/07_role_model.ipynb and later by the recommender (Phase 8) and the app (Phase 9).
-"""
+"""Role model: metrics, model construction, SHAP reasons and specialisations (Phase 7)."""
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, log_loss
 
-from .config import PROCESSED_DIR
-
 SPLITS = ("train", "valid", "test")
-
-
-def load_role_data():
-    """Return (X, rows, features, roles).
-
-    X        : CSR matrix, one row per vacancy (copies left out), one 0/1 column per student-enterable skill.
-    rows     : vacancy key, date, year, split, occupation code, role name and label y (row i of X).
-    features : one row per column of X (skill id, English label, type, group).
-    roles    : role names in label order (roles[y] is the name of label y).
-    """
-    X = sp.load_npz(PROCESSED_DIR / "04_role_X.npz").tocsr().astype(np.float32)
-    rows = pd.read_parquet(PROCESSED_DIR / "04_role_rows.parquet").sort_values("row").reset_index(drop=True)
-    features = pd.read_parquet(PROCESSED_DIR / "04_role_features.parquet").sort_values("col").reset_index(drop=True)
-    assert X.shape == (len(rows), len(features)) and (rows.row.values == np.arange(len(rows))).all()
-    roles = rows.drop_duplicates("y").set_index("y").role.sort_index().tolist()
-    rows["split"] = rows["split"].astype(str)
-    return X, rows, features, roles
 
 
 def split_index(rows, split):
@@ -63,7 +41,6 @@ def class_weights(y, n_classes):
     counts = np.bincount(y, minlength=n_classes)
     w = len(y) / (n_classes * np.maximum(counts, 1))
     return w[y]
-
 
 MODELS = ("Logistic regression", "Random Forest", "XGBoost", "LightGBM")
 
@@ -146,7 +123,6 @@ def suggest(model, skill_cols, roles, labels, k=3, n_reasons=3):
         out.append({"role": roles[r], "probability %": round(float(proba[r]) * 100, 1), "skills supporting it": ", ".join(reasons) or "-",
                     "reasons": reasons})
     return pd.DataFrame(out)
-
 
 SPEC_TYPES = ("technical", "business & domain")  # skills used to find specialisations (soft skills and languages are not)
 
