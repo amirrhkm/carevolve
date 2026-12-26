@@ -58,33 +58,7 @@ This is the Laravel MVC idea without forcing its folders onto Streamlit:
 `sh tests/db_tests.sh` checks that both sources return identical tables.
 
 Figures that no saved file held (for example "28% for popular skills") are in `data/reference/published_figures.json`.
-They are still typed by hand, once, from the notebooks. The next step is for the notebooks to write them.
-
-## How a prediction is made
-
-1. **Skills in.** The student picks skills, or uploads a resume. Resume reading is rules, not AI: extract the text,
-   find section headings, match a skill alias list, check the words around each match. The student confirms.
-2. **Encode.** A row of 437 zeros and ones, one per skill. Skills that almost always come with another
-   (95% of at least 50 training ads) are counted as implied.
-3. **Broad role.** XGBoost gives a probability for each of 7 IT roles. The screen shows the top 3.
-4. **Reasons.** SHAP values say which of the student's skills raised each role.
-5. **Career.** Inside the role, the closest of its career profiles by TF-IDF cosine similarity (17 careers in all).
-6. **Gaps.** Score = share of the career's recent ads that ask for the skill x a weight for its market category.
-7. **Demand.** Each career's and skill's share of ads, projected to 2027 with the Theta method and an 80% range.
-
-The student is compared with the dataset in steps 3, 5 and 6 only. Nothing is learned from the student.
-
-### How far to trust it
-
-| Measure | Result |
-|---|---|
-| Right broad role in the top 3 | 92.3% |
-| Macro F1 (average over roles, so small roles count) | 0.362 |
-| Missing skills found in the top 10 | 31% (28% for just listing popular skills) |
-| Forecast values inside the 80% range | 73.7% |
-
-The data is very uneven (13,630 Software Developer ads, 415 Telecom), so 92% overstates how well small roles work.
-The saved settings record that XGBoost did not beat the simpler rule model on macro F1. Say so in the thesis.
+They were typed once from the notebooks. A test checks each one still appears in its notebook's saved output.
 
 ## Where the data comes from
 
@@ -99,23 +73,27 @@ The saved settings record that XGBoost did not beat the simpler rule model on ma
 Today the flow is manual: download CSVs to `../Article/`, run notebooks 03 to 08, commit the outputs, then the seed
 job publishes them. The raw CSVs are not in the repository.
 
-## Handling yearly change (designed, not built)
+## Handling yearly change
 
 ```
-quarterly: download -> validate -> rebuild tables -> retrain -> compare with current -> publish or keep
+python -m carevolve.pipeline.refresh check               # quarterly: download, verify, validate, report
+python -m carevolve.pipeline.refresh gate <new models>   # after retraining: may they replace the current ones?
 ```
 
-| Step | Rule that stops a bad update |
-|---|---|
-| Download | Record file checksums and the period covered |
-| Validate | Required columns, row counts within range, no sudden loss of a role |
-| Retrain | Split by time: train on the past, test on the newest months |
-| Compare | Publish only if top-3 accuracy and macro F1 do not fall by more than an agreed margin |
-| Publish | New `dataset_version` row in one transaction |
-| Roll back | Check out the previous data commit and run the seed again |
-| Watch | Share of new skills the vocabulary does not know; large jumps in a skill's share |
+| Step | State | Rule that stops a bad update |
+|---|---|---|
+| Download to `data/refresh/` | built | Publisher's host over HTTPS only; size and checksum must match |
+| Validate | built | Required columns, no missing month, no sudden drop in ads |
+| Change report (`reports/refresh.md`) | built | A person reads which skills are new, rising or falling |
+| Retrain | manual | Notebooks 04 to 08; their study window and test years are fixed research choices |
+| Gate | built | Top-3 accuracy and macro F1 may not fall by more than 0.01 |
+| Publish | manual | Commit the outputs, then the seed job loads them in one transaction |
+| Roll back | manual | Check out the previous data commit and run the seed again |
 
-Gaps in today's code: the notebooks are run by hand, the app keeps only one dataset version, and nothing watches drift.
+**Keep the original CSVs in `../Article/`.** The publisher revises its history. A download made on 26 December 2026
+did not reproduce the research tables (423,968 rows against 423,204; 26,851 IT ads against 26,817), and notebook 04
+stopped on a skill missing from the ESCO file. A real refresh therefore needs the ESCO file extended and the dates in
+the notebooks moved forward. That is why retraining is not automated.
 
 ## Can it see the next hot role?
 
@@ -143,12 +121,15 @@ Options for new roles, cheapest first:
 
 | Threat | Control now |
 |---|---|
-| Harmful resume upload | Read in memory, size and type limits, never saved. **pypdf has a known high-severity flaw: upgrade it** |
+| Harmful resume upload | Read in memory, size and type limits, never saved. pypdf 7.4.2, no known flaw at upgrade time (26 Dec 2026) |
 | App changes data | Its database user can only read |
 | Database reached from outside | No published port; internal network |
 | Secrets in git | `.env` is ignored; `.env.example` holds no real value |
 | Container takeover | Non-root, read-only file system, no Linux capabilities |
 | Malicious model file | joblib files run code when loaded: load only your own |
+
+Dependencies still flagged, with no fixed release yet: `lightgbm` (high; used by the notebooks only), `pillow`
+(medium; the affected function is not used), and system packages in the base image. Keep the app on this computer.
 
 Known gaps: the database container itself is not hardened beyond the image defaults, image tags are pinned by digest
 but not rebuilt on a schedule, and there is no audit log because there are no users.
@@ -169,7 +150,6 @@ Cost: nothing beyond this computer.
 
 ## Next steps
 
-1. Upgrade the vulnerable dependencies and confirm results are unchanged.
-2. Make the notebooks write the published figures.
-3. Script the download and validation steps of the refresh.
-4. UI changes (see [UI_REVIEW.md](UI_REVIEW.md)).
+1. Make the notebooks write the published figures themselves.
+2. Agree clearer names for the careers before changing them (see [UI_REVIEW.md](UI_REVIEW.md)).
+3. Test with a few students.

@@ -26,6 +26,7 @@ ALLOWED_HOST = "download.data.public.lu"
 INCOMPLETE_MONTHS = 3          # the newest months are still being registered (config.py, DATA_END)
 MEASURES = ("test_top3_accuracy", "test_macro_F1")
 MARGIN = 0.01                  # a retrained model may be at most this much worse on each measure
+DOWNLOADS = ROOT / "data" / "refresh"   # never the research files (config.RAW_DIR)
 log = logging.getLogger("carevolve.refresh")
 
 
@@ -197,7 +198,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     c = commands.add_parser("check")
-    c.add_argument("--folder", type=Path, default=ROOT.parent / "Article")
+    c.add_argument("--folder", type=Path, default=DOWNLOADS)
     c.add_argument("--report", type=Path, default=ROOT / "reports" / "refresh.md")
     g = commands.add_parser("gate")
     g.add_argument("candidate_models", type=Path)

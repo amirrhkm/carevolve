@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from carevolve.config import RAW_DIR
 from carevolve.data.raw import COLUMNS
 from carevolve.pipeline import refresh
 
@@ -97,6 +98,13 @@ class Report(unittest.TestCase):
     def test_the_newest_months_are_left_out(self):
         r = refresh.changes(two_years(), vocabulary={"Python"}, incomplete_months=3)
         self.assertEqual(r["period"][1], "2026-09")
+
+
+class Folder(unittest.TestCase):
+    def test_downloads_never_land_on_the_research_files(self):
+        """The publisher revises history, so the CSVs the results were built from cannot be downloaded again."""
+        self.assertNotEqual(refresh.DOWNLOADS.resolve(), RAW_DIR.resolve())
+        self.assertNotIn(RAW_DIR.resolve(), refresh.DOWNLOADS.resolve().parents)
 
 
 class Validate(unittest.TestCase):
