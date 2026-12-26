@@ -75,6 +75,37 @@ class ModelAndData(unittest.TestCase):
                 self.assertRaises(results.store.OutOfDate):
             results.load_assets()
 
+    def load(self, versions, matches):
+        """load_assets() against a database that answers these versions and match results, in order."""
+        results.load_assets.clear()
+        self.addCleanup(results.load_assets.clear)
+        with mock.patch.object(results.store, "version", side_effect=versions), \
+                mock.patch.object(results.store, "models_match", side_effect=matches), \
+                mock.patch.object(results.rec, "load_app_assets", side_effect=lambda: {}) as read, \
+                mock.patch.object(results.ah, "research_figures", return_value={"of": "this load"}):
+            return results.load_assets(), read.call_count
+
+    def test_a_publish_during_the_load_is_read_again_not_cached(self):
+        assets, reads = self.load(versions=[1, 2, 2, 2], matches=[True, True, True, True])
+        self.assertEqual((reads, results._loaded), (2, 2))
+
+    def test_a_publish_for_other_models_during_the_load_is_never_cached(self):
+        with self.assertRaises(results.store.OutOfDate):
+            self.load(versions=[1, 2], matches=[True, False])
+
+    def test_the_test_figures_come_from_the_same_load(self):
+        assets, _ = self.load(versions=[1, 1], matches=[True, True])
+        self.assertEqual(assets["figures"], {"of": "this load"})
+        with mock.patch.object(results, "load_assets", return_value=assets):
+            results.figures.clear()
+            self.addCleanup(results.figures.clear)
+            self.assertEqual(results.figures(), {"of": "this load"})
+
+    def test_a_database_without_the_models_record_asks_for_a_rebuild(self):
+        with mock.patch.object(store, "source", return_value="db"), \
+                mock.patch.object(store, "document", side_effect=KeyError("models")):
+            self.assertFalse(store.models_match())
+
     def test_the_published_hash_is_compared_with_the_apps_own_files(self):
         with mock.patch.object(store, "source", return_value="db"), \
                 mock.patch.object(store, "document", return_value={"sha256": store.model_hash()}):

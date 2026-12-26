@@ -46,7 +46,12 @@ def model_hash():
 def models_match():
     """Whether the data in use belongs to these model files. The model reads skills by column position, so data
     published for another model would give wrong results without any error. Files are always one consistent set."""
-    return source() == "files" or document("models")["sha256"] == model_hash()
+    if source() == "files":
+        return True
+    try:
+        return document("models")["sha256"] == model_hash()
+    except KeyError:                       # published by a version that did not record its models
+        return False
 
 
 @contextmanager

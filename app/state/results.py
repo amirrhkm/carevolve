@@ -47,14 +47,26 @@ def drop_stale_results():
 
 @st.cache_resource(show_spinner="Loading the models (first time only)...")
 def load_assets():
-    """The trained models and tables (Phases 5-8), loaded once for all students and pages."""
+    """The trained models, tables and test figures (Phases 5-8), loaded once for all students and pages.
+
+    The tables are read one by one, so a publish may land in the middle. The models and the data version are checked
+    before and after: a mixed set is read again, never cached (an exception is not cached either)."""
     global _loaded
+    for _ in range(3):
+        _check_models()
+        version = store.version()                    # None when reading files
+        assets = rec.load_app_assets()
+        assets["figures"] = ah.research_figures(MODEL_DIR)
+        _check_models()
+        if store.version() == version:
+            _loaded = version
+            return assets
+    raise store.Unavailable("new data kept arriving while it was being loaded")
+
+
+def _check_models():
     if not store.models_match():
         raise store.OutOfDate("the database holds data for other model files")
-    version = store.version()             # read before the tables: a publish during the load is noticed afterwards
-    assets = rec.load_app_assets()
-    _loaded = version
-    return assets
 
 
 @st.cache_resource(show_spinner=False)
@@ -75,8 +87,8 @@ def offered():
 
 @st.cache_resource(show_spinner=False)
 def figures():
-    """The tested results saved with the models (read, never typed again)."""
-    return ah.research_figures(MODEL_DIR)
+    """The tested results saved with the models (read, never typed again), from the same load as the models."""
+    return load_assets()["figures"]
 
 # The engine's answers are kept in the student's own session only (15 Dec 2026). They used to be in st.cache_data,
 # which keeps them in the server's memory for every session, keyed by a student's skills, after the page is closed;
