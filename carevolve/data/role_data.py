@@ -1,9 +1,7 @@
 """Load the vacancy x skill matrix the role model uses (Phase 7)."""
 import numpy as np
-import pandas as pd
-import scipy.sparse as sp
 
-from carevolve.config import PROCESSED_DIR
+from carevolve.data import store
 
 
 def load_role_data():
@@ -14,9 +12,9 @@ def load_role_data():
     features : one row per column of X (skill id, English label, type, group).
     roles    : role names in label order (roles[y] is the name of label y).
     """
-    X = sp.load_npz(PROCESSED_DIR / "04_role_X.npz").tocsr().astype(np.float32)
-    rows = pd.read_parquet(PROCESSED_DIR / "04_role_rows.parquet").sort_values("row").reset_index(drop=True)
-    features = pd.read_parquet(PROCESSED_DIR / "04_role_features.parquet").sort_values("col").reset_index(drop=True)
+    rows = store.table("role_vacancy").rename(columns={"row_index": "row"})
+    features = store.table("skill_feature")
+    X = store.vacancy_skills((len(rows), len(features)))
     assert X.shape == (len(rows), len(features)) and (rows.row.values == np.arange(len(rows))).all()
     roles = rows.drop_duplicates("y").set_index("y").role.sort_index().tolist()
     rows["split"] = rows["split"].astype(str)

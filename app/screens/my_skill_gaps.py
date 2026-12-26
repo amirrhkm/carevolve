@@ -31,6 +31,7 @@ from carevolve.services import learning
 from carevolve.domain import skill_names as sn
 
 a = common.load_assets()
+fig = common.figures()
 skills = common.skills()
 
 with ui.header("gap", "My skill gaps", "Skills to learn next for your target career, most useful first.",
@@ -198,8 +199,9 @@ with st.expander("How to read this page", icon=":material/help:"):
         "which matter only in Luxembourg.\n"
         "- **Order:** how often the career's ads ask for the skill, weighted a little up when it is in demand and "
         "growing, and down when it is in few IT ads or losing ground (weights chosen on 2023 job ads).\n"
-        "- **How well it works:** tested on job ads from 2024 to 2026, the top 10 held 31% of the skills an ad asked "
-        "for that the student lacked (40% when the career was right), against 28% for the most popular skills.\n"
+        f"- **How well it works:** tested on job ads from 2024 to 2026, the top 10 held {fig['gap_recall']:.0f}% of the "
+        f"skills an ad asked for that the student lacked ({fig['gap_recall_right_career']}% when the career was right), "
+        f"against {fig['popular_skills_recall']}% for the most popular skills.\n"
         f"- **Labels:** *in demand* means in at least 3% of all IT job ads from {a['recent'][:4]} to "
         f"{ah.month_text(a['period'][1])}; *growing* or *losing ground* comes from the 2015-2025 trend or the 2027 "
         "projection. Losing ground does not mean unwanted: SQL is losing ground but is still in about 3 in 10 IT ads.\n"

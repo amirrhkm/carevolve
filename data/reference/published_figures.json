@@ -1,0 +1,18 @@
+{
+  "_about": "Results quoted on the screens that no saved model file or table holds. Sources: Phase 5, 7 and 8 notebooks.",
+  "popular_skills_recall": 28,
+  "gap_recall_right_career": 40,
+  "other_jobs_top3": "33-48",
+  "other_jobs_baseline": 19,
+  "role_calibration_points": 3,
+  "ai_ads_outside_it": 52,
+  "data_ads_outside_it": 75,
+  "ict_share_malaysia": [
+    "4.5",
+    "6.0"
+  ],
+  "ict_share_luxembourg": [
+    "6.6",
+    "6.0"
+  ]
+}

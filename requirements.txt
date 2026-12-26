@@ -26,6 +26,9 @@ altair==5.5.0
 # Resume import on My skills (Phase 10): reads text-based PDF files; 6.21.4 is the newest version for Python 3.9 to 3.12
 pypdf==6.21.4
 
+# The database, used by the containers (compose.yaml)
+psycopg[binary]==3.3.11
+
 # Running the notebooks: ipykernel for VS Code, nbconvert to run them from a terminal
 ipykernel==6.31.0
 nbconvert==7.17.2

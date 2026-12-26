@@ -2,13 +2,30 @@
 
 Final year project (UiTM). Data: ADEM "Skills required in ADEM job vacancies" (data.public.lu, CC0 1.0).
 
+## Quick start with Docker
+
+```
+cp .env.example .env      # set two passwords
+docker compose up --build
+```
+Then open http://localhost:8501. This runs the web app and its PostgreSQL database.
+How it fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Folder layout
 
 ```
 Article/                 <- the six luxembourg_skills_*.csv files (next to this folder)
 carevolve/
   notebooks/             one notebook per phase (03_eda.ipynb, ...)
-  src/                   reusable code (config, loading, cleaning, models)
+  carevolve/             the Python package
+    data/                loading: files or PostgreSQL, and the seed job
+    domain/              recommender, forecasts, trends, resume reading
+    services/            what each screen asks for
+    reporting/           the PDF career report
+    pipeline/            data preparation used by the notebooks
+  db/migrations/         database tables
+  compose.yaml           app + database containers
+  docs/                  architecture and UI review
   data/processed/        cleaned tables created by the notebooks
   reports/figures/       charts for the thesis
   reports/tables/        result tables for the thesis
@@ -16,7 +33,7 @@ carevolve/
   app/                   prototype (Phase 9)
 ```
 
-If your CSVs are somewhere else, change `RAW_DIR` in `src/config.py`.
+If your CSVs are somewhere else, change `RAW_DIR` in `carevolve/config.py`.
 
 ## Set up in VS Code (one time)
 
@@ -74,9 +91,11 @@ It opens in the browser at http://localhost:8501 and runs on this computer only 
 Stop it with `Ctrl+C`. If `python` is not found (the environment is not active in that terminal), use the environment's
 Python directly: `.venv/bin/python -m streamlit run app/Home.py` (Windows: `.venv\Scripts\python -m streamlit run app/Home.py`).
 Tip: `http://localhost:8501/?example=data` opens the app with an example student (also `cs`, `network`, `is`, `web`, `security`).
-On *My skills* a student can also import skills from a resume (a text-based PDF or a Word .docx file, or pasted text): the app suggests the skills it finds (`src/resume.py`, local rules, no AI service), the student ticks the ones to add, and nothing is saved. Fictional sample resumes for trying it are in `tests/fixtures/resumes/`.
+On *My skills* a student can also import skills from a resume (a text-based PDF or a Word .docx file, or pasted text): the app suggests the skills it finds (`carevolve/domain/resume/`, local rules, no AI service), the student ticks the ones to add, and nothing is saved. Fictional sample resumes for trying it are in `tests/fixtures/resumes/`.
 
 Tests for the app: `python -m unittest discover -s tests -v`
+Database tests (needs Docker): `sh tests/db_tests.sh`
+On a Mac, if XGBoost cannot load `libomp`, run `brew install libomp`.
 
 Phase 9 evaluation (functional tests with simulated student profiles, no human participants):
 - `python tests/test_simulated_profiles.py` writes the test-case tables `reports/tables/09_*.csv` (about 80 s)
@@ -84,11 +103,10 @@ Phase 9 evaluation (functional tests with simulated student profiles, no human p
 - `python tests/manual_checklist.py` writes the manual test checklist `docs/manual_test_checklist.docx`
 - `python tests/phase9_summary.py` writes the Phase 9 summary `reports/09_RO3_summary.md`
 
-Study window, time split and other fixed settings are in `src/config.py`.
+Study window, time split and other fixed settings are in `carevolve/config.py`.
 
 `data/external/esco_skills_it.csv` holds ESCO's classification of every skill (downloaded once from the
-ESCO API by `src/esco.py`). Keep this file: without it, notebook 04 downloads it again.
+ESCO API by `carevolve/data/esco.py`). Keep this file: without it, notebook 04 downloads it again.
 DOSM files for the Malaysia comparison (notebook 05, Step 6) are in `data/external/dosm/`, with their sources in `SOURCES.md`.
 ESCO is © European Union, free to reuse with acknowledgement (Commission Decision 2011/833/EU).
 
-The full plan for Phases 4-10 is in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).

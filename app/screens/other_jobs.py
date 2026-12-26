@@ -23,6 +23,7 @@ from carevolve import engine as rec
 from carevolve.domain import skill_names as sn
 
 a = common.load_assets()
+fig = common.figures()
 skills = common.skills()
 lk = a["other_jobs"]
 start, end = lk["period"].split(" - ")
@@ -98,7 +99,7 @@ else:
 with st.expander("How to read this page", icon=":material/help:"):
     st.markdown(
         f"- **Why look beyond IT:** many digital skills are wanted outside IT. In 2023-2025, about half of the job ads "
-        f"asking for AI skills ({ah.AI_OUTSIDE_IT[0]}%) and three in four asking for data skills ({ah.AI_OUTSIDE_IT[1]}%) "
+        f"asking for AI skills ({fig['ai_ads_outside_it']}%) and three in four asking for data skills ({fig['data_ads_outside_it']}%) "
         "were for jobs outside IT.\n"
         f"- **Which jobs:** {n_jobs} occupations outside IT with at least 100 recent ads that list at least 2 "
         "technical or business skills, ordered by how close their ads' skills are to yours. Soft skills and languages are "
@@ -108,7 +109,8 @@ with st.expander("How to read this page", icon=":material/help:"):
         "- **Outside IT** means outside the IT job codes the 7 IT roles come from, so technician jobs such as computer "
         "maintenance count as beyond IT here, even when their Malaysian job group is an ICT one.\n"
         "- **How well it works:** a light check on job ads from 2024 to 2026: the real occupation was in the top 3 for "
-        "33-48% of ads, against 19% for the three most common occupations. Treat it as a pointer to explore.\n"
+        f"{fig['other_jobs_top3']}% of ads, against {fig['other_jobs_baseline']}% for the three most common occupations. "
+        "Treat it as a pointer to explore.\n"
         "- **Malaysian job group:** found through official tables (the job's titles, then the European ESCO list, then "
         "ISCO-08, which MASCO 2020 shares). *Clear* means at least 3 in 4 of its job titles fall in the group, *mostly* "
         "at least half; otherwise it is *mixed* and the second group is named too.\n"

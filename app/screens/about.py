@@ -87,7 +87,8 @@ with body_col, st.container(key="cv-about"):
     st.info(
         "**Luxembourg is not Malaysia.** The trends and 2027 projections describe Luxembourg's job market. Between "
         "2020-2022 and 2023-2025, the information and communication sector's share of job ads rose in Malaysia "
-        "(4.5% to 6.0%, DOSM) but fell in Luxembourg (6.6% to 6.0%); neither change was statistically clear. Check "
+        f"({fig['ict_share_malaysia'][0]}% to {fig['ict_share_malaysia'][1]}%, DOSM) but fell in Luxembourg "
+        f"({fig['ict_share_luxembourg'][0]}% to {fig['ict_share_luxembourg'][1]}%); neither change was statistically clear. Check "
         "Malaysian sources such as DOSM's *Job Market Insights* and e-MASCO (emasco.mohr.gov.my) before you decide.",
         icon=":material/public:")
     with st.expander("Data details"):
@@ -104,8 +105,10 @@ with body_col, st.container(key="cv-about"):
     st.html(ui.stats([(f"{fig['top3']:.0f}%", "Broad IT role (1 of 7): the right one in the top 3 (held-out job ads)"),
                       (f"{fig['coverage']:.0f}%", f"Historical forecast tests: actual values inside the {fig['range']} "
                                                   "prediction intervals"),
-                      (f"{fig['gap_recall']:.0f}%", "Skill gaps: missing skills in the top 10 (28% for popular skills)"),
-                      ("33-48%", "Jobs beyond IT: right job in the top 3 (19% for common jobs)")]))
+                      (f"{fig['gap_recall']:.0f}%",
+                       f"Skill gaps: missing skills in the top 10 ({fig['popular_skills_recall']}% for popular skills)"),
+                      (f"{fig['other_jobs_top3']}%",
+                       f"Jobs beyond IT: right job in the top 3 ({fig['other_jobs_baseline']}% for common jobs)")]))
     st.markdown(f"In historical tests, {fig['coverage']:.0f}% of actual values fell within the model's {fig['range']} "
                 "prediction intervals. The 2027 projections have not been observed yet.")
     st.caption("Each part was tested on data kept aside while it was built (2024 to July 2026): careers on real job "
@@ -128,7 +131,8 @@ with body_col, st.container(key="cv-about"):
             "| Part | Result of the test |\n"
             "| --- | --- |\n"
             f"| Broad IT role (1 of 7) | On held-out job ads (2024 to July 2026), the right role was in the top 3 for "
-            f"**{fig['top3']:.0f}%** of ads, and the percentages were close to reality (off by about 3 points on "
+            f"**{fig['top3']:.0f}%** of ads, and the percentages were close to reality (off by about "
+            f"{fig['role_calibration_points']} points on "
             f"average).{role_by_skills} |\n"
             f"{career_row}"
             "| Small roles (IT Manager, Telecom Network Engineer, IT Operations) | Found much less often, because few ads "
@@ -140,10 +144,11 @@ with body_col, st.container(key="cv-about"):
             f"methods, so the app uses the best simple one ({fig['method']}). The 2027 projections use the same method "
             "and intervals. |\n"
             f"| Skill gaps | On simulated students, the top 10 held **{fig['gap_recall']:.0f}%** of the skills an ad asked "
-            "for that the student lacked (40% when the career was right), against 28% for a list of the most popular "
+            "for that the student lacked ({fig['gap_recall_right_career']}% when the career was right), against "
+            f"{fig['popular_skills_recall']}% for a list of the most popular "
             "skills. |\n"
-            "| Jobs beyond IT | On simulated students, the real occupation was in the top 3 for **33-48%** of ads, "
-            "against 19% for the most common occupations. |")
+            f"| Jobs beyond IT | On simulated students, the real occupation was in the top 3 for "
+            f"**{fig['other_jobs_top3']}%** of ads, against {fig['other_jobs_baseline']}% for the most common occupations. |")
         st.caption("Simulated (synthetic) students were built from real job ads; they are not real students, and no "
                    "student feedback was collected.")
 
@@ -164,8 +169,8 @@ with body_col, st.container(key="cv-about"):
             "data have no Malay.")
 
     st.subheader("Privacy", anchor=heads["Privacy"])
-    st.markdown("The app runs only on this computer. It has no login and no database: the skills you enter are not "
-                "saved and are forgotten when you close the page, and nothing is sent anywhere. A career report you "
+    st.markdown("The app runs only on this computer. It has no login, and it stores nothing about you: the skills you "
+                "enter are not saved and are forgotten when you close the page, and nothing is sent anywhere. A career report you "
                 "download is made in memory and stays on your device.")
     with st.expander("If you upload a resume"):
         st.markdown("**If you upload a resume** (optional, on *My skills*): the file is read in this app's memory on "

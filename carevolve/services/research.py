@@ -1,10 +1,18 @@
 """Tested results read from the saved model files and tables."""
 import pandas as pd
 
+from carevolve.data import store
 from carevolve.services.text import join_words
 
 
 def research_figures(models_dir):
+    """Every test result the screens quote: from the database in the containers, else from the saved files."""
+    if store.source() == "db":
+        return store.document("research_figures")
+    return figures_from_files(models_dir)
+
+
+def figures_from_files(models_dir):
     """Tested results saved with the models (Phases 6-8), read for the About story so no figure is typed twice."""
     import json
     from pathlib import Path
@@ -17,6 +25,8 @@ def research_figures(models_dir):
            "gap_recall": float(gap["test_recall_at_10"]) * 100}
     out.update(forecast_test(d.parent / "reports" / "tables"))
     out.update(career_tests(d.parent / "reports" / "tables"))
+    published = json.loads((d.parent / "data" / "reference" / "published_figures.json").read_text())
+    out.update({k: v for k, v in published.items() if not k.startswith("_")})
     return out
 
 
