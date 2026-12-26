@@ -1,13 +1,30 @@
 """Pieces shared by the screens: the profile menu, the footer and the 'add more skills' stop."""
+import logging
+from contextlib import contextmanager
+
 import streamlit as st
 
 from carevolve import services as ah
+from carevolve.data import store
 from carevolve.domain import skill_names as sn
 from state.confirm import clear_all_pressed
 from state.plan import plan_size
 from state.profile import my_name
 from state.results import load_assets
 from state.session import plan, skills
+
+
+@contextmanager
+def database_errors():
+    """A database that cannot be reached: say so and offer to try again. The details go to the log only."""
+    try:
+        yield
+    except store.Unavailable:
+        logging.getLogger("carevolve.app").exception("database unavailable")
+        st.error("Carevolve cannot reach its database. Check that it is running (docker compose up), then try again.",
+                 icon=":material/cloud_off:")
+        st.button("Try again", icon=":material/refresh:", key="database_retry")     # any press runs the page again
+        st.stop()
 
 
 # ---------------------------------------------------------------- layout

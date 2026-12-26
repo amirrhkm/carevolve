@@ -77,6 +77,12 @@ def notebook_text(path):
 
 @unittest.skipUnless(HAS_DB, "no database: see tests/db_tests.sh")
 class DatabaseMatchesFiles(unittest.TestCase):
+    def test_the_data_has_a_version_and_the_files_have_none(self):
+        with source("db"):
+            self.assertGreaterEqual(store.version(), 1)
+        with source("files"):
+            self.assertIsNone(store.version())
+
     def setUp(self):
         catch = warnings.catch_warnings()
         catch.__enter__()

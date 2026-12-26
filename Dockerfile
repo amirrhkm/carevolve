@@ -5,8 +5,8 @@ WORKDIR /srv/carevolve
 # libgomp: the OpenMP runtime XGBoost loads
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 carevolve
-COPY requirements-app.txt .
-RUN pip install -r requirements-app.txt
+COPY requirements-app.lock .
+RUN pip install --require-hashes -r requirements-app.lock
 COPY carevolve carevolve
 COPY db db
 
@@ -27,5 +27,7 @@ USER carevolve
 EXPOSE 8501
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=5 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
-# inside the container the server must listen on all interfaces; compose publishes it to this computer only
-CMD ["streamlit", "run", "app/Home.py", "--server.address=0.0.0.0", "--server.headless=true"]
+# inside the container the server must listen on all interfaces; compose publishes it to this computer only.
+# browser.serverAddress: without it Streamlit asks an outside service for this network's public address at start
+CMD ["streamlit", "run", "app/Home.py", "--server.address=0.0.0.0", "--server.headless=true", "--browser.serverAddress=localhost", \
+     "--client.showErrorDetails=none"]

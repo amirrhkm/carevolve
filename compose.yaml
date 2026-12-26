@@ -20,7 +20,8 @@ services:
     volumes: [dbdata:/var/lib/postgresql]
     networks: [data]        # not published to the computer: only the containers reach it
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "carevolve_owner", "-d", "carevolve"]
+      # -h: the first start runs a temporary server on a socket only; wait for the real one
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "carevolve_owner", "-d", "carevolve"]
       interval: 3s
       timeout: 3s
       retries: 20

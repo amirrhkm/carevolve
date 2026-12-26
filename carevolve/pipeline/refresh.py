@@ -20,6 +20,7 @@ import pandas as pd
 
 from carevolve.config import DATA_END, IT_PREFIX, MODEL_DIR, PROCESSED_DIR, ROOT
 from carevolve.data.raw import COLUMNS
+from carevolve.pipeline.prep import add_vacancy_key
 
 DATASET_API = "https://data.public.lu/api/1/datasets/skills-required-in-adem-job-vacancies/"
 ALLOWED_HOST = "download.data.public.lu"
@@ -113,12 +114,17 @@ def _months(df):
     return pd.PeriodIndex.from_fields(year=df.year.to_numpy(), month=df.month.to_numpy(), freq="M")
 
 
+def _with_key(df, month):
+    """ADEM reuses vacancy_id for unrelated vacancies, so an ad is id + month + occupation (as in pipeline/prep.py)."""
+    return add_vacancy_key(df.assign(date=month.to_timestamp()))
+
+
 def validate(df, previous_end, incomplete_months=INCOMPLETE_MONTHS):
     """Reasons not to use this data (an empty list means it looks usable)."""
     if df.empty:
         return ["there are no IT job ads"]
     month = _months(df)
-    ads = df.assign(m=month).drop_duplicates("vacancy_id").groupby("m").size()
+    ads = _with_key(df, month).assign(m=month).drop_duplicates("vac_key").groupby("m").size()
     problems = []
     if month.max() < pd.Period(previous_end, "M"):
         problems.append(f"the data ends {month.max()}, before the data in use ({previous_end})")
@@ -136,12 +142,12 @@ def changes(df, vocabulary, incomplete_months=INCOMPLETE_MONTHS, minimum_share=1
     """The newest 12 full months against the 12 before: unknown skills and the biggest rises (share of IT ads, %)."""
     month = _months(df)
     end = month.max() - incomplete_months
-    df = df.assign(m=month)[month <= end]
+    df = _with_key(df, month).assign(m=month)[month <= end]
 
     def shares(last):
         part = df[(df.m > last - 12) & (df.m <= last)]
-        total = part.vacancy_id.nunique()
-        return 100 * part.drop_duplicates(["vacancy_id", "skill"]).skill.value_counts() / max(total, 1)
+        total = part.vac_key.nunique()
+        return 100 * part.drop_duplicates(["vac_key", "skill"]).skill.value_counts() / max(total, 1)
 
     now, before = shares(end), shares(end - 12)
     rise = (now - before.reindex(now.index, fill_value=0.0)).sort_values(ascending=False, kind="stable")

@@ -139,7 +139,8 @@ but not rebuilt on a schedule, and there is no audit log because there are no us
 | Event | What happens |
 |---|---|
 | Database down at start | The app waits for the seed job, which waits for a healthy database |
-| Database down later | The next uncached load shows an error; containers restart unless stopped |
+| Database down later | What is already loaded keeps working. A screen that needs a new read says the database cannot be reached and offers "Try again"; details go to the log |
+| New data published while running | The app notices within a minute and reloads |
 | Seed fails | One transaction: the old data stays |
 | Data lost | `docker compose down -v && docker compose up` rebuilds it from the files. No backup needed |
 

@@ -1,11 +1,43 @@
 """The loaded models (shared) and this session's engine answers."""
+import logging
+
 import streamlit as st
 
 from carevolve import engine as rec
 from carevolve import services as ah
 from carevolve.config import MODEL_DIR
+from carevolve.data import store
 from state.keys import RESULTS_KEY
 from state.session import skills
+
+
+log = logging.getLogger("carevolve.app")
+_loaded = None                # the data version the shared caches were filled from
+VERSION_KEY = "_data_version"
+
+
+@st.cache_resource(ttl=60, show_spinner=False)
+def published_version():
+    """The database's data version, asked at most once a minute. If the question fails, what is already loaded stays."""
+    try:
+        return store.version()
+    except Exception:                                  # a short database outage must not take the screens down
+        log.warning("cannot read the data version; keeping the loaded data", exc_info=True)
+        return _loaded
+
+
+def drop_stale_results():
+    """After a new publish: forget everything worked out from the old data (called on every run, Home.py)."""
+    global _loaded
+    version = published_version()
+    if version is None:                                # files, or nothing known yet
+        return
+    if _loaded is not None and version != _loaded:
+        st.cache_resource.clear()
+    _loaded = version
+    if st.session_state.get(VERSION_KEY) != version:
+        st.session_state.pop(RESULTS_KEY, None)
+        st.session_state[VERSION_KEY] = version
 
 
 @st.cache_resource(show_spinner="Loading the models (first time only)...")

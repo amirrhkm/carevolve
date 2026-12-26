@@ -11,6 +11,8 @@ docker compose up --build
 Then open http://localhost:8501. This runs the web app and its PostgreSQL database.
 How it fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+After changing a version in `requirements.txt` or `requirements-app.txt`, rebuild its lockfile (the command is at the top of `requirements.lock` and `requirements-app.lock`): the containers and CI install only what the lockfiles list.
+
 ## Folder layout
 
 ```

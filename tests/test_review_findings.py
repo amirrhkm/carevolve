@@ -1,0 +1,106 @@
+"""Problems found by the branch review (27 Dec 2026), each pinned by a test."""
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import streamlit as st
+from streamlit.testing.v1 import AppTest
+
+from carevolve.config import ROOT
+from carevolve.data import seed
+from carevolve.pipeline import refresh
+
+sys.path.insert(0, str(ROOT / "app"))
+from state import results  # noqa: E402
+from state.keys import RESULTS_KEY  # noqa: E402
+
+
+class FirstStart(unittest.TestCase):
+    def test_the_health_check_waits_for_the_server_that_accepts_connections(self):
+        """On a new volume Postgres first starts a temporary server on a socket only; a socket check passes too early."""
+        self.assertIn('"pg_isready", "-h", "127.0.0.1"', (ROOT / "compose.yaml").read_text())
+
+
+class Republish(unittest.TestCase):
+    def run_app(self, version, session):
+        with mock.patch.object(results, "published_version", return_value=version), \
+                mock.patch.object(results, "st") as st:
+            st.session_state = session
+            results.drop_stale_results()
+        return st.cache_resource.clear.called
+
+    def test_new_data_clears_what_was_loaded_and_the_session_results(self):
+        results._loaded = None
+        session = {}
+        self.assertFalse(self.run_app(1, session))
+        session[RESULTS_KEY] = {"old": 1}
+        self.assertFalse(self.run_app(1, session))
+        self.assertIn(RESULTS_KEY, session)
+        self.assertTrue(self.run_app(2, session))
+        self.assertNotIn(RESULTS_KEY, session)
+
+    def test_files_have_no_version_and_nothing_is_touched(self):
+        results._loaded = None
+        session = {RESULTS_KEY: {"kept": 1}}
+        self.assertFalse(self.run_app(None, session))
+        self.assertEqual(session, {RESULTS_KEY: {"kept": 1}})
+
+
+class Reload(unittest.TestCase):
+    def test_the_checksum_covers_the_code_that_shapes_the_rows(self):
+        names = {p.name for p in seed.inputs()}
+        for name in ("001_schema.sql", "seed.py", "tables.py", "research.py"):
+            self.assertIn(name, names)
+
+    def test_a_new_migration_reloads_the_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            sql = Path(d) / "002_more.sql"
+            with mock.patch.object(seed, "MIGRATIONS", Path(d)):
+                before = seed.checksum()
+                sql.write_text("SELECT 1;")
+                self.assertNotEqual(seed.checksum(), before)
+
+    def test_an_optional_model_that_was_never_built_does_not_stop_the_seed(self):
+        with mock.patch.object(seed, "OTHER", ROOT / "models" / "not_built.joblib"):
+            self.assertTrue(seed.checksum())
+
+
+class ReusedIds(unittest.TestCase):
+    def test_one_id_in_two_occupations_is_two_ads(self):
+        rows = [("1", "Python", 2026, 1, "M1805"), ("1", "SQL", 2026, 1, "M1810")]
+        df = refresh.pd.DataFrame(rows, columns=["vacancy_id", "skill", "year", "month", "occupation_code"])
+        r = refresh.changes(df, vocabulary=set(), incomplete_months=0)
+        self.assertEqual(sorted(r["unknown_skills"]), [("Python", 50.0), ("SQL", 50.0)])
+
+
+class DatabaseDown(unittest.TestCase):
+    def test_the_student_gets_a_message_not_a_traceback(self):
+        down = {"CAREVOLVE_DATA_SOURCE": "db", "PGHOST": "127.0.0.1", "PGPORT": "1", "PGPASSWORD": "x"}
+        st.cache_resource.clear()                       # nothing loaded yet, as after a restart
+        self.addCleanup(st.cache_resource.clear)
+        with mock.patch.dict(os.environ, down):
+            at = AppTest.from_file(str(ROOT / "app" / "Home.py"), default_timeout=90).run()
+        self.assertEqual([e.value for e in at.exception], [])
+        self.assertEqual(len(at.error), 1)
+        self.assertIn("cannot reach its database", at.error[0].value)
+        self.assertEqual([b.label for b in at.button], ["Try again"])
+
+
+class Locked(unittest.TestCase):
+    def test_containers_and_ci_install_from_hashed_lockfiles(self):
+        self.assertIn("--require-hashes -r requirements-app.lock", (ROOT / "Dockerfile").read_text())
+        self.assertIn("--require-hashes -r requirements.lock", (ROOT / ".github" / "workflows" / "ci.yml").read_text())
+        for lock, wanted in (("requirements-app.lock", "requirements-app.txt"), ("requirements.lock", "requirements.txt")):
+            text = (ROOT / lock).read_text().lower()
+            self.assertIn("--hash=sha256:", text)
+            for line in (ROOT / wanted).read_text().lower().splitlines():
+                if "==" in line and not line.startswith("#"):
+                    name, version = line.split("==")
+                    self.assertIn(f"{name.split('[')[0]}=={version.strip()}", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

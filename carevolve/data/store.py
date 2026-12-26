@@ -24,17 +24,32 @@ def source():
     return value
 
 
+class Unavailable(RuntimeError):
+    """The database cannot be reached (the app says so to the student instead of showing the traceback)."""
+
+
 @contextmanager
 def connect():
     import psycopg
-    with psycopg.connect(connect_timeout=10) as conn:
-        yield conn
+    try:
+        with psycopg.connect(connect_timeout=10) as conn:
+            yield conn
+    except psycopg.OperationalError as error:
+        raise Unavailable("the database cannot be reached") from error
 
 
 def _query(sql, params=None):
     with connect() as conn, conn.cursor() as cur:
         cur.execute(sql, params)
         return [c.name for c in cur.description], cur.fetchall()
+
+
+def version():
+    """Which load the database holds (a new number after each publish); None when reading files."""
+    if source() == "files":
+        return None
+    _, rows = _query("SELECT max(id) FROM dataset_version")
+    return rows[0][0]
 
 
 def table(name, columns=None):
@@ -80,7 +95,10 @@ def other_jobs():
     if source() == "files":
         path = MODEL_DIR / "08_other_jobs.joblib"
         return joblib.load(path) if path.exists() else None
-    meta = document("other_jobs")
+    _, found = _query("SELECT body FROM document WHERE name = 'other_jobs'")
+    if not found:
+        return None
+    meta = found[0][0]
     _, occupations = _query("SELECT rome_code, attributes FROM other_occupation ORDER BY row_no")
     table_ = pd.DataFrame([a for _, a in occupations], columns=meta["columns"])
     table_ = table_.astype(meta["dtypes"])

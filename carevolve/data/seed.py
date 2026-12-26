@@ -9,6 +9,7 @@ import hashlib
 import json
 import logging
 import os
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -52,12 +53,22 @@ def grant_app_role(conn, password):
     conn.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA public TO {}").format(role))
 
 
+def inputs():
+    """Everything a load depends on: the source files, and the code and migrations that shape the rows."""
+    package = ROOT / "carevolve"
+    code = {Path(__file__), package / "data" / "tables.py", package / "services" / "research.py",
+            package / "data" / "esco.py", *MIGRATIONS.glob("*.sql")}
+    data = ({t.path for t in TABLES.values()} | {MATRIX, ROME_OCC_FILE, *JSON_FILES.values()}
+            | set((ROOT / "data" / "reference").glob("*.json")) | set(MODEL_DIR.glob("*.json"))
+            | set((ROOT / "reports" / "tables").glob("0[68]_*.csv")))
+    if OTHER.exists():                                          # the non-IT lookup is optional
+        data.add(OTHER)
+    return sorted(code | data)
+
+
 def checksum():
-    files = sorted({t.path for t in TABLES.values()} | {MATRIX, OTHER, ROME_OCC_FILE, *JSON_FILES.values()}
-                   | set((ROOT / "data" / "reference").glob("*.json")) | set(MODEL_DIR.glob("*.json"))
-                   | set((ROOT / "reports" / "tables").glob("0[68]_*.csv")))
     h = hashlib.sha256()
-    for f in files:
+    for f in inputs():
         h.update(f.name.encode())
         h.update(f.read_bytes())
     return h.hexdigest()

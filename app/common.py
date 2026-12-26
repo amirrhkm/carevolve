@@ -37,6 +37,7 @@ from state.keys import (  # noqa: E402,F401
     EXAMPLE_ON_HOME,
 )
 from state.results import (  # noqa: E402,F401
+    drop_stale_results,
     load_assets,
     load_skill_table,
     load_catalogue,
@@ -97,6 +98,7 @@ from state.feedback import (  # noqa: E402,F401
     show_flash,
 )
 from layout import (  # noqa: E402,F401
+    database_errors,
     profile_menu,
     footer,
     locked,
