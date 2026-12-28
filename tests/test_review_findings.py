@@ -187,6 +187,8 @@ class ScanGates(unittest.TestCase):
         for image in images:
             self.assertRegex(image, r":[\w.]+@sha256:[0-9a-f]{64}$")
         self.assertNotIn("docker.sock", script)                 # no scanner gets control of Docker
+        # on Linux, files trivy writes as root could not be removed and the script would fail
+        self.assertIn('--user "$(id -u):$(id -g)"', script)
 
 
 class Locked(unittest.TestCase):

@@ -1,9 +1,10 @@
 #!/bin/sh
-# Security scans; any new finding fails. Needs Docker, and the images built (docker compose build).
+# Security scans. A new high or critical flaw, code finding or secret fails. Needs Docker, and the images built (docker compose build).
 #   sh tests/scan.sh
 # Accepted findings: flaws with no fixed release (--ignore-unfixed: they fail again once a fix exists) and the
 # placeholder and test passwords listed by fingerprint in .betterleaksignore.
 # No scanner gets the Docker socket, and none sees .env: they read a copy of the files git would commit.
+# The semgrep rule packs are downloaded on each run, so a rule change can fail a run with no code change.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -18,7 +19,9 @@ git ls-files -co --exclude-standard -z -- carevolve app db Dockerfile compose.ya
 cp requirements.lock "$T/locks/all/requirements.txt"          # trivy knows these files by this name
 cp requirements-app.lock "$T/locks/app/requirements.txt"
 
-trivy() { docker run --rm -v "$T:/scan" -v "$T/cache:/root/.cache/trivy" "$TRIVY" "$@" --quiet --exit-code 1; }
+# as the caller, not root: on Linux, root's files in $T could not be removed and the script would fail
+trivy() { docker run --rm --user "$(id -u):$(id -g)" -e HOME=/scan/cache -v "$T:/scan" "$TRIVY" "$@" \
+              --cache-dir /scan/cache --quiet --exit-code 1; }
 GATE="--scanners vuln --severity HIGH,CRITICAL --ignore-unfixed"
 
 echo "== Python packages";  trivy fs $GATE /scan/locks
