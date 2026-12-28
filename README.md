@@ -97,6 +97,7 @@ On *My skills* a student can also import skills from a resume (a text-based PDF 
 
 Tests for the app: `python -m unittest discover -s tests -v`
 Database tests (needs Docker): `sh tests/db_tests.sh`
+Security scans (needs Docker and `docker compose build`): `sh tests/scan.sh`. CI runs them too.
 New job ads from the publisher (about 700 MB into `data/refresh/`, changes nothing else): `python -m carevolve.pipeline.refresh check`, then read `reports/refresh.md`. Keep the original files in `../Article/`; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 On a Mac, if XGBoost cannot load `libomp`, run `brew install libomp`.
 

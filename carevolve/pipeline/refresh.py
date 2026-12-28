@@ -61,7 +61,7 @@ def catalogue(dataset):
 
 
 def _md5(path):
-    h = hashlib.md5()           # the portal publishes MD5: this detects a damaged or partial download, not an attacker
+    h = hashlib.md5(usedforsecurity=False)           # the portal publishes MD5: this detects a damaged or partial download, not an attacker
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)

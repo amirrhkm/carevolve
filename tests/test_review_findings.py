@@ -1,5 +1,6 @@
 """Problems found by the branch review (27 Dec 2026), each pinned by a test."""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -173,6 +174,19 @@ class NoDeprecatedCalls(unittest.TestCase):
         body = next(e.proto.body for e in at.get("html") if "cv-motion" in e.proto.body and "<script>" in e.proto.body)
         inner = body.removeprefix("<script>").removesuffix("</script>")
         self.assertNotRegex(inner, r"<[/\w!]")
+
+
+class ScanGates(unittest.TestCase):
+    def test_ci_runs_the_scans_with_pinned_scanners(self):
+        ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+        self.assertIn("sh tests/scan.sh", ci)
+        self.assertIn("fetch-depth: 0", ci)                     # the secret scan reads the whole history
+        script = (ROOT / "tests" / "scan.sh").read_text()
+        images = re.findall(r"^(?:TRIVY|SEMGREP|LEAKS)=(\S+)", script, re.M)
+        self.assertEqual(len(images), 3)
+        for image in images:
+            self.assertRegex(image, r":[\w.]+@sha256:[0-9a-f]{64}$")
+        self.assertNotIn("docker.sock", script)                 # no scanner gets control of Docker
 
 
 class Locked(unittest.TestCase):

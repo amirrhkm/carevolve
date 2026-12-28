@@ -128,8 +128,11 @@ Options for new roles, cheapest first:
 | Container takeover | Non-root, read-only file system, no Linux capabilities |
 | Malicious model file | joblib files run code when loaded: load only your own |
 
-Dependencies still flagged, with no fixed release yet: `lightgbm` (high; used by the notebooks only), `pillow`
-(medium; the affected function is not used), and system packages in the base image. Keep the app on this computer.
+`sh tests/scan.sh` (also in CI) fails on any new finding: packages, both app images, the Dockerfile, code and secrets.
+Two things are accepted. Flaws with no fixed release are reported by nobody until a fix exists, when the scan fails:
+`lightgbm` (high; notebooks only), `pillow` (medium; the affected function is not used) and system packages in the
+base image. Five placeholder and test passwords are listed by fingerprint in `.betterleaksignore`. Keep the app on
+this computer.
 
 Known gaps: the database container itself is not hardened beyond the image defaults, image tags are pinned by digest
 but not rebuilt on a schedule, and there is no audit log because there are no users.
