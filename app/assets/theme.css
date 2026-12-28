@@ -106,8 +106,8 @@
 [data-testid="stLayoutWrapper"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:only-child > [data-testid="stEmpty"]:only-child) {
   display: none;
 }
-/* the invisible iframe that installs motion.js takes no space */
-[data-testid="stElementContainer"]:has(iframe[srcdoc*="cv-motion"]) {
+/* the slot that installs motion.js (ui.inject) takes no space */
+[data-testid="stLayoutWrapper"]:has(> .st-key-cv-motion-slot) {
   position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden; pointer-events: none;
 }
 h1, h2, h3 { color: var(--cv-ink); }

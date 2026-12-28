@@ -54,10 +54,12 @@ def _asset(name):
 def inject():
     """Theme and motion, once per run (the motion script installs itself in the page only once)."""
     st.html(f"<style>{_asset('theme.css')}</style>")
+    code = json.dumps(_asset("motion.js")).replace("<", "\\u003c")   # or st.html's sanitizer drops the script
     loader = ("<script>(function(){var W=window.parent;if(W.__cvMotion&&W.__cvMotion.version>=10){W.__cvMotion.queue();return;}"
               "var old=W.document.getElementById('cv-motion');if(old)old.remove();var s=W.document.createElement('script');"
-              f"s.id='cv-motion';s.textContent={json.dumps(_asset('motion.js'))};W.document.head.appendChild(s);}})();</script>")
-    components.html(loader, height=0)
+              f"s.id='cv-motion';s.textContent={code};W.document.head.appendChild(s);}})();</script>")
+    with st.container(key="cv-motion-slot"):          # theme.css keeps the slot from taking any room
+        st.html(loader, unsafe_allow_javascript=True)    # our own file, no text from anyone
 
 
 # ---------------------------------------------------------------- page header
@@ -141,7 +143,7 @@ def demand_explorer(d, career, figures):
     data = {"series": ah.chart_series(d), "career": career, "observed": ah.OBSERVED_COLOUR, "projected": ah.PROJECTED_COLOUR,
             "range": figures["range"], "method": figures["method"]}
     page = _asset("demand_explorer.html").replace("/*DATA*/null", json.dumps(data))
-    components.html(page, height=EXPLORER_HEIGHT)
+    st.iframe(page, height=EXPLORER_HEIGHT)
 
 
 # ---------------------------------------------------------------- My careers

@@ -77,7 +77,7 @@ def gap_row(kind, it, opt, shown_rank, tied):
             learn_box(learning.suggestion(label, career), row)
             st.html('<p class="cv-why-head">Why this skill <span>· from the job ads and the model</span></p>')
             st.html(ui.evidence(ah.gap_evidence(it, opt, a), it, opt))
-            st.vega_lite_chart(inline_spec(demand_chart(it["demand"], height=64, compact=True)), use_container_width=True)
+            st.vega_lite_chart(inline_spec(demand_chart(it["demand"], height=64, compact=True)), width="stretch")
             st.caption(ah.skill_demand_text(it["demand"]))
 
 

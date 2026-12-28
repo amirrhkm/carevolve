@@ -18,7 +18,6 @@ import datetime
 import json
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 import common
 from carevolve import services as ah
@@ -143,7 +142,7 @@ document.getElementById("b").addEventListener("click", async () => {
     "Copying is blocked here: open 'My plan as text' below and select it.";
 });
 </script></body></html>"""
-    components.html(page.replace("/*TEXT*/null", json.dumps(text)), height=68)
+    st.iframe(page.replace("/*TEXT*/null", json.dumps(text)), height=68)
 
 
 def actions(where):

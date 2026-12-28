@@ -160,6 +160,21 @@ class DatabaseDown(unittest.TestCase):
         self.assertEqual([b.label for b in at.button], ["Try again"])
 
 
+class NoDeprecatedCalls(unittest.TestCase):
+    def test_streamlit_calls_due_for_removal_are_not_used(self):
+        code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "app").rglob("*.py"))
+        for gone in ("components.html", "use_container_width"):
+            self.assertNotIn(gone, code)
+
+
+    def test_the_motion_script_survives_the_sanitizer(self):
+        """st.html drops a script whose text looks like it holds a tag, without any error (28 Dec 2026)."""
+        at = AppTest.from_file(str(ROOT / "app" / "Home.py"), default_timeout=90).run()
+        body = next(e.proto.body for e in at.get("html") if "cv-motion" in e.proto.body and "<script>" in e.proto.body)
+        inner = body.removeprefix("<script>").removesuffix("</script>")
+        self.assertNotRegex(inner, r"<[/\w!]")
+
+
 class Locked(unittest.TestCase):
     def test_containers_and_ci_install_from_hashed_lockfiles(self):
         self.assertIn("--require-hashes -r requirements-app.lock", (ROOT / "Dockerfile").read_text())
