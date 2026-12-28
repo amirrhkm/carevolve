@@ -60,7 +60,7 @@ def skill_gap(role, group, cols, assets, n=10, ranker=None, kinds=None):
                        "push": push[cand].values, "2027 outlook": mk.outlook_2027[cand].values,
                        "long-run trend": mk.long_run_trend[cand].values}, index=cand)
     df["score"] = gap_scores(df["share of the career's ads %"], df.category, df.push, ranker)
-    df = df.sort_values("score", ascending=False).head(n)
+    df = df.sort_values("score", ascending=False, kind="stable").head(n)   # ties: skill-table order
     rel = assets["related"]
     have = set(feats.skill[cols])
     df["goes with your"] = [", ".join(rel[(rel.skill == feats.skill[c]) & rel.related.isin(have)].sort_values("rank")
